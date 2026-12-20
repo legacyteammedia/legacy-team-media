@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Replace the placeholder host with the verified production domain before deployment. -->
+  <url><loc>https://YOUR-PRODUCTION-DOMAIN/</loc></url>
+  <url><loc>https://YOUR-PRODUCTION-DOMAIN/advertising.html</loc></url>
+  <url><loc>https://YOUR-PRODUCTION-DOMAIN/editorial-policy.html</loc></url>
+  <url><loc>https://YOUR-PRODUCTION-DOMAIN/corrections.html</loc></url>
+  <url><loc>https://YOUR-PRODUCTION-DOMAIN/privacy.html</loc></url>
+  <url><loc>https://YOUR-PRODUCTION-DOMAIN/terms.html</loc></url>
+</urlset>
