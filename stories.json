@@ -1,0 +1,20 @@
+[
+  {
+    "id": "sample-story-id",
+    "title": "Replace this sample with an approved newsroom report",
+    "category": "Business",
+    "date": "YYYY-MM-DD",
+    "summary": "A short, verified summary of the report.",
+    "author": "Approved byline",
+    "image": "",
+    "imageCredit": "",
+    "body": [
+      "Replace this paragraph with the opening of the fact-checked report.",
+      "Add verified context, attributed statements and relevant details in separate paragraphs."
+    ],
+    "sources": [
+      { "label": "Source name", "url": "https://example.com/source" }
+    ],
+    "published": false
+  }
+]
