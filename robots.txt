@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://legacyteammedia.github.io/legacy-team-media/sitemap.xml
