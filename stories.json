@@ -1,20 +1,29 @@
 [
   {
-    "id": "sample-story-id",
-    "title": "Replace this sample with an approved newsroom report",
-    "category": "Business",
-    "date": "YYYY-MM-DD",
-    "summary": "A short, verified summary of the report.",
-    "author": "Approved byline",
-    "image": "",
-    "imageCredit": "",
+    "id": "black-sherif-zaama-disco-2026",
+    "title": "Black Sherif Set to Headline Fifth Edition of Zaama Disco at Legon",
+    "category": "Entertainment",
+    "date": "2026-12-20",
+    "summary": "Ghanaian music star Black Sherif is set to headline the fifth edition of his annual Zaama Disco concert at the University of Ghana Sports Stadium in Legon, Accra.",
+    "author": "Legacy Media Group Entertainment Desk",
+    "image": "images/black-sherif-portrait.jpg",
+    "imageCredit": "Image supplied to Legacy Media Group",
     "body": [
-      "Replace this paragraph with the opening of the fact-checked report.",
-      "Add verified context, attributed statements and relevant details in separate paragraphs."
+      "Ghanaian music star Black Sherif is set to headline the fifth edition of his annual Zaama Disco concert at the University of Ghana Sports Stadium in Legon, Accra.",
+      "The 2026 edition, themed “The Sun Swagga Edition,” is scheduled for Sunday, December 20. The event draws inspiration from the artiste’s Sun Sherif music project and continues the annual concert tradition that began in 2022.",
+      "Zaama Disco has grown into a major December music event, bringing together fans of the award-winning musician for live performances and cultural entertainment.",
+      "This year’s return to the Legon venue follows the previous edition held at the same stadium in 2025."
     ],
     "sources": [
-      { "label": "Source name", "url": "https://example.com/source" }
+      {
+        "label": "3News – Black Sherif confirms 2026 Zaama Disco concert",
+        "url": "https://3news.com/showbiz/music/black-sherif-zaama-disco-2026"
+      },
+      {
+        "label": "Graphic Online – Black Sherif set for fifth Zaama Disco",
+        "url": "https://www.graphic.com.gh/entertainment/showbiz-news/black-sherif-set-for-fifth-zaama-disco.html"
+      }
     ],
-    "published": false
+    "published": true
   }
 ]
