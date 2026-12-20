@@ -10,7 +10,7 @@ fetch('stories.json').then(r=>{if(!r.ok)throw new Error('Feed unavailable');retu
  const story=items.find(s=>s.id===id&&s.published===true);
  if(!story){title.textContent='Story not found';summary.textContent='This report may not have been published or may no longer be available.';hero.hidden=true;return;}
  document.title=story.title+' | Legacy Team Media';title.textContent=story.title;summary.textContent=story.summary||'';meta.textContent='LEGACY TEAM MEDIA · '+(story.category||'NEWS')+' · '+(story.date||'');
- if(story.image&&/^https:\/\//i.test(story.image)){hero.textContent='';hero.style.backgroundImage='url("'+story.image.replace(/["\\]/g,'')+'")';hero.style.backgroundSize='cover';hero.style.backgroundPosition='center';}
+ if(story.image&&typeof story.image==='string'&&!story.image.startsWith('/')&&!story.image.split('/').includes('..')){hero.textContent='';hero.style.backgroundImage='url("'+story.image.replace(/["\\]/g,'')+'")';hero.style.backgroundSize='cover';hero.style.backgroundPosition='center';hero.style.backgroundRepeat='no-repeat';}
  body.textContent='';(Array.isArray(story.body)?story.body:[]).forEach(p=>addText('p',p,body));
  if(story.author)addText('p','By '+story.author,body);
  if(Array.isArray(story.sources)&&story.sources.length){addText('h2','Sources',sources);const list=document.createElement('ul');story.sources.forEach(s=>{if(s.url&&/^https?:\/\//i.test(s.url)){const li=document.createElement('li');const a=document.createElement('a');a.href=s.url;a.rel='noopener noreferrer';a.target='_blank';a.textContent=s.label||'Source';li.appendChild(a);list.appendChild(li);}});sources.appendChild(list);}
