@@ -80,7 +80,7 @@
 </section>
 
 <section id="writeTab" class="panel hidden">
-<div class="toolbar"><div><h2 id="editorTitle" style="margin:0">Create a story</h2><div class="small">Save a draft first; editors can publish after checks.</div></div><button class="btn light" id="cancelEdit">← Back to stories</button></div>
+<div class="toolbar"><div><h2 id="editorTitle" style="margin:0">Create a story</h2><div class="small">Save drafts for review; approved scheduled stories publish automatically.</div></div><button class="btn light" id="cancelEdit">← Back to stories</button></div>
 <div id="editorMessage" class="notice hidden" role="status"></div>
 <form id="articleForm">
 <input id="articleId" type="hidden">
@@ -94,7 +94,7 @@
 <div class="field"><label for="storyImage">Featured photograph</label><input id="storyImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><img id="imagePreview" class="imagepreview hidden" alt="Selected story image preview"><div class="small">JPG, PNG, WEBP or GIF. Maximum 10 MB.</div></div>
 <div class="field"><label for="imageCredit">Image credit / caption</label><input id="imageCredit" maxlength="180" placeholder="Photographer / source / caption"></div>
 <div class="field"><label for="storyStatus">Publication status</label><select id="storyStatus"><option value="draft">Save as draft</option><option value="published">Publish now</option><option value="scheduled">Schedule publication</option><option value="archived">Archive</option></select><div class="small" id="statusHint">Reporters can submit drafts for editorial review.</div></div>
-<div class="field"><label for="publishAt">Schedule date and time</label><input id="publishAt" type="datetime-local"><div class="small">Required when scheduling a story.</div></div>
+<div class="field"><label for="publishAt">Schedule date and time</label><input id="publishAt" type="datetime-local"><div class="small">Required when scheduling a story. Scheduled stories publish automatically at this time (Ghana time).</div></div>
 </div>
 <label class="checkline"><input id="featured" type="checkbox"> Feature this story on the homepage</label>
 <div class="actions"><button class="btn" id="saveArticle" type="submit">Save story</button><button class="btn light" id="resetArticle" type="button">Clear form</button><button class="btn danger hidden" id="deleteArticle" type="button">Delete story</button></div>
@@ -155,7 +155,7 @@ function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&
 function statusPill(s){return '<span class="status '+safeText(s)+'">'+safeText(s)+'</span>';}
 function roleCanPublish(){return currentRole==="admin"||currentRole==="editor";}
 function setTab(tab){["stories","write","account","team","applications"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);const nav=document.querySelector(`[data-tab="${t}"]`);if(nav)nav.classList.toggle("active",t===tab);});if(tab==="team"&&currentRole==="admin")loadTeam();if(tab==="applications"&&(currentRole==="admin"||currentRole==="editor"))loadApplications();}
-function setEditorPermissions(){const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&o.value!=="draft")o.disabled=true;});$("statusHint").textContent=roleCanPublish()?"Editors and administrators can publish or schedule after editorial checks.":"Reporter submissions are saved as drafts for editor review.";if(!roleCanPublish())status.value="draft";}
+function setEditorPermissions(){const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&o.value!=="draft")o.disabled=true;});$("statusHint").textContent=roleCanPublish()?"Editors and administrators can publish immediately or schedule automatic publication after editorial checks.":"Reporter submissions are saved as drafts for editor review.";if(!roleCanPublish())status.value="draft";}
 
 async function loadCategories(){
  const {data,error}=await supabase.from("categories").select("id,name,slug").order("name");
@@ -225,7 +225,7 @@ function renderStories(){
  const query=$("filterSearch").value.trim().toLowerCase(), status=$("statusFilter").value;
  const list=stories.filter(s=>(!status||s.status===status)&&(!query||s.title.toLowerCase().includes(query)));
  if(!list.length){$("storyTable").innerHTML='<div class="empty">No stories match this view yet.</div>';return;}
- $("storyTable").innerHTML='<table class="table"><thead><tr><th>Headline</th><th>Category</th><th>Status</th><th>Last updated</th><th>Action</th></tr></thead><tbody>'+list.map(s=>'<tr><td><strong>'+safeText(s.title)+'</strong>'+(s.is_featured?' <span class="small">★ Featured</span>':'')+'</td><td>'+safeText(s.categories?.name||"—")+'</td><td>'+statusPill(s.status)+'</td><td>'+safeText(dateLabel(s.created_at))+'</td><td><button class="btn light" data-edit="'+safeText(s.id)+'" type="button">Open</button></td></tr>').join("")+'</tbody></table>';
+ $("storyTable").innerHTML='<table class="table"><thead><tr><th>Headline</th><th>Category</th><th>Status</th><th>Publication / update time</th><th>Action</th></tr></thead><tbody>'+list.map(s=>'<tr><td><strong>'+safeText(s.title)+'</strong>'+(s.is_featured?' <span class="small">★ Featured</span>':'')+'</td><td>'+safeText(s.categories?.name||"—")+'</td><td>'+statusPill(s.status)+'</td><td>'+safeText(dateLabel(s.status==="scheduled"?s.published_at:s.published_at||s.created_at))+'</td><td><button class="btn light" data-edit="'+safeText(s.id)+'" type="button">Open</button></td></tr>').join("")+'</tbody></table>';
  $("storyTable").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editStory(b.dataset.edit)));
 }
 function clearEditor(){
