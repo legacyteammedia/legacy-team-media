@@ -22,6 +22,20 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Validate website scripts
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          for name in ("index.html", "article.html"):
+              source = pathlib.Path(name).read_text(encoding="utf-8")
+              scripts = re.findall(r'<script type="module">(.*?)</script>', source, re.S)
+              if len(scripts) != 1:
+                  raise SystemExit(f"Expected one module script in {name}, found {len(scripts)}")
+              pathlib.Path(f"/tmp/{name}.mjs").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/index.html.mjs
+          node --check /tmp/article.html.mjs
+          python3 -m py_compile scripts/generate_sitemap.py
       - name: Add published stories to sitemap
         env:
           SUPABASE_URL: https://mgmzfayowrhkytzledkg.supabase.co
