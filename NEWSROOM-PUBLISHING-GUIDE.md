@@ -37,6 +37,12 @@ Editorial notes and review metadata are stored with the article. The database po
 ## Automatic scheduling
 The newsroom now runs an automated publishing job every minute. Stories saved with status `scheduled` and a `published_at` time in the past are automatically changed to `published`; the public homepage and article feed can then display them. The scheduled time is entered in the newsroom using Ghana local time (UTC). Only editors and administrators can schedule stories. Check Supabase Cron job history for `legacy-media-auto-publish` if a scheduled story does not appear. The job should be monitored periodically.
 
+## Newsroom notifications
+
+The newsroom has an in-app **Notifications** tab for every authorised role. Notifications are generated automatically when a reporter submits or resubmits a story for review (administrators and editors are notified), when an editor returns a story for corrections or publishes/schedules it (the story's reporter is notified), and when a new contributor application arrives (administrators and editors are notified). The notification list displays the latest 50 items and shows an unread count. Users can mark individual notifications or all notifications as read. New notifications are delivered live while the newsroom is open through Supabase Realtime; otherwise they appear the next time the user opens or refreshes the newsroom. Notifications are private to each recipient and the client can update only the read timestamp.
+
+These are in-app notifications only. Email, SMS, WhatsApp and push notifications are not configured.
+
 ## Newsroom analytics
 
 The **Analytics** tab is available to administrators and editors. It reports total accessible stories, published stories, stories published in the current month, items awaiting review, six-month publication trends, published stories by category, published output by contributor, and counts across the editorial status pipeline. Metrics are calculated from newsroom article records and follow the signed-in user's database permissions. The dashboard currently measures editorial production, not website visitors, unique readers, page views, or advertising performance. It displays up to the latest 1,000 accessible article records for breakdowns; the total story count is shown separately.
@@ -72,5 +78,6 @@ Political, Economic, Business, Investigation, International, Sports and Entertai
 
 ## Current limitations
 - The analytics dashboard currently measures editorial output only; visitor and readership analytics have not yet been connected.
+- Notifications currently appear inside the newsroom only; external email, SMS, WhatsApp and push delivery are not configured.
 - The public advertising and membership sections are informational placeholders; payment, ad serving and paid memberships are not active.
 - Official public contact details and formal registration details still need to be supplied before launch.
