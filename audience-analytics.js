@@ -20,7 +20,7 @@ function getSessionId() {
 
 async function recordPageView() {
   try {
-    const path = (location.pathname.replace(/\\/+$/, "") || "/").slice(0, 180);
+    const path = (location.pathname.replace(/\/+$/, "") || "/").slice(0, 180);
     const debounceKey = "legacy_media_viewed_" + path;
     const now = Date.now();
     const previous = Number(sessionStorage.getItem(debounceKey) || 0);
