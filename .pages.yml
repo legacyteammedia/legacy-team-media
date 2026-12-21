@@ -1,0 +1,60 @@
+media:
+  input: images
+  output: /images
+
+content:
+  - name: newsroom-stories
+    label: News Articles
+    type: file
+    path: stories.json
+    list: true
+    fields:
+      - name: id
+        type: string
+        required: true
+      - name: title
+        type: string
+        required: true
+      - name: category
+        type: select
+        required: true
+        options:
+          values:
+            - Politics
+            - Economy
+            - Business
+            - Education
+            - Investigation
+            - International
+            - Sports
+            - Entertainment
+      - name: date
+        type: date
+        required: true
+      - name: summary
+        type: text
+        required: true
+      - name: author
+        type: string
+        required: true
+      - name: image
+        type: image
+      - name: imageCredit
+        type: string
+      - name: body
+        type: text
+        list: true
+        required: true
+      - name: sources
+        type: object
+        list: true
+        fields:
+          - name: label
+            type: string
+          - name: url
+            type: string
+      - name: published
+        type: boolean
+        default: false
+      - name: videoUrl
+        type: string
