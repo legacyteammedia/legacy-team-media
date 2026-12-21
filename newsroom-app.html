@@ -159,7 +159,7 @@
 <div class="analytics-card"><span>Page views · 30 days</span><strong id="audienceViews">—</strong></div>
 <div class="analytics-card"><span>Sessions · 30 days</span><strong id="audienceSessions">—</strong></div>
 <div class="analytics-card"><span>Views today</span><strong id="audienceToday">—</strong></div>
-<div class="analytics-card"><span>Top pages listed</span><strong id="audiencePagesCount">—</strong></div>
+<div class="analytics-card"><span>Pages visited</span><strong id="audiencePagesCount">—</strong></div>
 </div>
 <div class="analytics-layout">
 <div class="analytics-panel"><h3>Daily readership activity</h3><div id="audienceTrend" class="analytics-list"><div class="small">Loading…</div></div></div>
@@ -249,7 +249,7 @@ async function loadAnalytics(){
  const cats=groupBy(rows.filter(x=>x.status==="published"),x=>x.categories?.name);$("analyticsCategories").innerHTML=cats.length?cats.map(([k,v])=>'<div><span>'+safeText(k)+'</span><strong>'+v+'</strong></div>').join(""):'<div class="small">No published stories yet.</div>';
  const authors=groupBy(published,x=>x.profiles?.display_name||x.byline);$("analyticsAuthors").innerHTML=authors.length?authors.slice(0,8).map(([k,v])=>'<div><span>'+safeText(k)+'</span><strong>'+v+'</strong></div>').join(""):'<div class="small">No contributor publications yet.</div>';
  const statuses=["draft","in_review","needs_revision","scheduled","published","archived"];$("analyticsPipeline").innerHTML=statuses.map(s=>'<div><span>'+safeText(s.replace("_"," ")) +'</span><strong>'+rows.filter(x=>x.status===s).length+'</strong></div>').join("");
- $("analyticsNote").textContent="Metrics are based on "+rows.length+" accessible article records"+(count>rows.length?" (latest 1,000 shown; total records: "+count+").":".")+" This dashboard measures editorial output, not website visitors or readership.";
+ $("analyticsNote").textContent="Metrics are based on "+rows.length+" accessible article records"+(count>rows.length?" (latest 1,000 shown; total records: "+count+").":".")+" The editorial metrics above measure publishing activity; the audience section below measures public website readership.";
 }
 
 async function loadAudienceAnalytics(){
@@ -258,12 +258,13 @@ async function loadAudienceAnalytics(){
  $("audienceTrend").innerHTML=$("audienceTopPages").innerHTML=$("audienceReferrers").innerHTML='<div class="small">Loading…</div>';
  try{
   const now=new Date(),cutoff=new Date(now.getTime()-29*86400000),cutoffDate=cutoff.toISOString().slice(0,10),today=now.toISOString().slice(0,10);
-  const [dailyResult,pagesResult,refResult]=await Promise.all([
+  const [summaryResult,dailyResult,pagesResult,refResult]=await Promise.all([
+   supabase.from("audience_30d_summary").select("page_views,sessions,pages_visited").maybeSingle(),
    supabase.from("audience_daily_totals").select("visit_date,page_views,sessions").gte("visit_date",cutoffDate).order("visit_date",{ascending:true}).limit(40),
-   supabase.from("audience_top_pages").select("page_path,page_views,sessions",{count:"exact"}).order("page_views",{ascending:false}).limit(8),
+   supabase.from("audience_top_pages").select("page_path,page_views,sessions").order("page_views",{ascending:false}).limit(8),
    supabase.from("audience_referrer_totals").select("referrer_host,visits").order("visits",{ascending:false}).limit(8)
   ]);
-  const failure=dailyResult.error||pagesResult.error||refResult.error;
+  const failure=summaryResult.error||dailyResult.error||pagesResult.error||refResult.error;
   if(failure)throw failure;
   const daily=dailyResult.data||[],pages=pagesResult.data||[],referrers=refResult.data||[];
   const totalViews=daily.reduce((sum,row)=>sum+Number(row.page_views||0),0);
@@ -272,7 +273,7 @@ async function loadAudienceAnalytics(){
   $("audienceViews").textContent=totalViews.toLocaleString();
   $("audienceSessions").textContent=totalSessions.toLocaleString();
   $("audienceToday").textContent=Number(todayRow?.page_views||0).toLocaleString();
-  $("audiencePagesCount").textContent=Number(pagesResult.count??pages.length).toLocaleString();
+  $("audiencePagesCount").textContent=Number(summary.pages_visited||0).toLocaleString();
   const max=Math.max(1,...daily.map(x=>Number(x.page_views||0)));
   $("audienceTrend").innerHTML=daily.length?daily.map(row=>{const label=new Date(String(row.visit_date).slice(0,10)+"T00:00:00Z").toLocaleDateString("en",{day:"numeric",month:"short"});return '<div class="bar-row"><span>'+safeText(label)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(Number(row.page_views||0)/max*100)+'%"></div></div><strong>'+Number(row.page_views||0)+'</strong></div>';}).join(""):'<div class="small">No readership activity recorded yet. Visit the public site to begin collecting page views.</div>';
   $("audienceTopPages").innerHTML=pages.length?pages.map(row=>'<div><span>'+safeText(row.page_path)+'</span><strong>'+Number(row.page_views||0).toLocaleString()+'</strong></div>').join(""):'<div class="small">No page views yet.</div>';
