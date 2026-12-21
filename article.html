@@ -45,7 +45,7 @@ function renderStory(story){
 }
 async function loadStory(){
  try{
-  const {data,error}=await supabase.from('articles').select('id,title,excerpt,body,status,published_at,cover_image_url,byline,image_credit,sources,categories(name)').eq('id',id).eq('status','published').lte('published_at',new Date().toISOString()).maybeSingle();
+  let query=supabase.from('articles').select('id,slug,title,excerpt,body,status,published_at,updated_at,cover_image_url,byline,image_credit,sources,categories(name)').eq('status','published').lte('published_at',new Date().toISOString());if(requestedSlug)query=query.eq('slug',requestedSlug);else if(id)query=query.eq('id',id);else throw new Error('Missing story identifier');const {data,error}=await query.maybeSingle();
   if(error)throw error;
   if(data){const story={id:data.id,slug:data.slug,title:data.title,summary:data.excerpt||'',body:data.body||'',category:data.categories?.name||'News',date:data.published_at?new Date(data.published_at).toISOString().slice(0,10):'',datePublished:data.published_at,dateModified:data.updated_at,image:data.cover_image_url||'',imageCredit:data.image_credit||'',author:data.byline||'Legacy Media Group',sources:Array.isArray(data.sources)?data.sources:[]};renderStory(story);loadRelated(story);return;}
  }catch(err){}
