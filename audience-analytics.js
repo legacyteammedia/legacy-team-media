@@ -49,3 +49,26 @@ async function recordPageView() {
 }
 
 recordPageView();
+
+function recordEngagement(eventType) {
+  try {
+    const path = (location.pathname.replace(/\/+$/, "") || "/").slice(0, 180);
+    supabase.from("audience_engagement_events").insert({
+      visitor_session_id: getSessionId(),
+      page_path: path,
+      event_type: eventType
+    }).then(() => {}).catch(() => {});
+  } catch {}
+}
+
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("#shareWhatsApp, #shareFacebook, #shareX, #copyStoryLink");
+  if (!target) return;
+  const eventType = ({
+    shareWhatsApp: "share_whatsapp",
+    shareFacebook: "share_facebook",
+    shareX: "share_x",
+    copyStoryLink: "copy_link"
+  })[target.id];
+  if (eventType) recordEngagement(eventType);
+});
