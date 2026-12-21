@@ -68,6 +68,7 @@
 <button class="active" data-tab="stories">▤ &nbsp; Stories</button>
 <button data-tab="write">＋ &nbsp; Write a story</button>
 <button data-tab="account">◉ &nbsp; My account</button>
+<button data-tab="team" id="teamNav" class="hidden">♙ &nbsp; Team management</button>
 <div class="user" id="sideUser"></div>
 </aside>
 <div class="maincol">
@@ -104,7 +105,20 @@
 <p class="muted">Your newsroom identity and access level.</p>
 <div class="field"><label>Email</label><input id="accountEmail" readonly></div>
 <div class="field"><label>Role</label><input id="accountRole" readonly></div>
-<div class="notice">Access permissions are managed by the organisation administrator. Never share sign-in details.</div>
+<div class="notice">Access permissions are controlled by the organisation administrator. Editors can review and publish stories; reporters can submit drafts for review.</div>
+</section>
+
+<section id="teamTab" class="panel hidden">
+<div class="toolbar"><div><h2 style="margin:0">Team management</h2><div class="small">Invite newsroom contributors and manage their editorial access.</div></div><button class="btn light" id="refreshTeam" type="button">Refresh list</button></div>
+<div id="teamMessage" class="notice hidden" role="status"></div>
+<form id="inviteTeamForm" class="editorgrid">
+<div class="field"><label for="teamName">Contributor name</label><input id="teamName" maxlength="100" placeholder="Full name"></div>
+<div class="field"><label for="teamEmail">Email address *</label><input id="teamEmail" type="email" required placeholder="name@example.com"></div>
+<div class="field"><label for="teamRole">Newsroom role</label><select id="teamRole"><option value="reporter">Reporter</option><option value="editor">Editor</option></select></div>
+<div class="field" style="align-self:end"><button class="btn" id="inviteTeamButton" type="submit">Invite contributor</button></div>
+</form>
+<div class="toolbar" style="margin-top:24px"><div><h3 style="margin:0">Newsroom accounts</h3><div class="small">Role changes take effect after the member signs in again.</div></div></div>
+<div id="teamTable" class="tablewrap"><div class="empty">Loading team accounts…</div></div>
 </section>
 </div>
 </div>
@@ -132,7 +146,7 @@ function dateLabel(value){if(!value)return "—";const d=new Date(value);return 
 function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function statusPill(s){return '<span class="status '+safeText(s)+'">'+safeText(s)+'</span>';}
 function roleCanPublish(){return currentRole==="admin"||currentRole==="editor";}
-function setTab(tab){["stories","write","account"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);document.querySelector('[data-tab="'+t+'"]').classList.toggle("active",t===tab);});}
+function setTab(tab){["stories","write","account","team"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);const nav=document.querySelector(`[data-tab="${t}"]`);if(nav)nav.classList.toggle("active",t===tab);});if(tab==="team"&&currentRole==="admin")loadTeam();}
 function setEditorPermissions(){const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&o.value!=="draft")o.disabled=true;});$("statusHint").textContent=roleCanPublish()?"Editors and administrators can publish or schedule after editorial checks.":"Reporter submissions are saved as drafts for editor review.";if(!roleCanPublish())status.value="draft";}
 
 async function loadCategories(){
@@ -148,6 +162,37 @@ async function loadStories(){
  $("statPublished").textContent=stories.filter(s=>s.status==="published").length;
  $("statScheduled").textContent=stories.filter(s=>s.status==="scheduled").length;
 }
+async function loadTeam(){
+ if(currentRole!=="admin")return;
+ $("teamTable").innerHTML='<div class="empty">Loading team accounts…</div>';
+ const {data,error}=await supabase.functions.invoke("manage-newsroom-team",{body:{action:"list"}});
+ if(error||data?.error){$("teamTable").innerHTML='<div class="empty">Could not load team accounts. '+safeText(data?.error||error?.message||"Please retry.")+'</div>';return;}
+ const users=data.users||[];
+ if(!users.length){$("teamTable").innerHTML='<div class="empty">No team accounts found yet. Invite your first reporter or editor above.</div>';return;}
+ $("teamTable").innerHTML='<table class="table"><thead><tr><th>Contributor</th><th>Role</th><th>Last sign-in</th><th>Account</th><th>Update role</th></tr></thead><tbody>'+users.map(u=>{
+  const role=u.role==="admin"?"admin":u.role==="editor"?"editor":u.role==="reporter"?"reporter":"unassigned";
+  const locked=role==="admin"||u.id===currentUser.id;
+  return '<tr><td><strong>'+safeText(u.display_name||u.email||"Contributor")+'</strong><div class="small">'+safeText(u.email)+'</div></td><td>'+statusPill(role)+'</td><td>'+safeText(u.last_sign_in_at?dateLabel(u.last_sign_in_at):"Not signed in")+'</td><td>'+(u.email_confirmed?'<span class="small">Verified</span>':'<span class="small">Awaiting verification</span>')+'</td><td>'+(locked?'<span class="small">Protected</span>':'<div class="row"><select data-role-select="'+safeText(u.id)+'"><option value="reporter" '+(role==="reporter"?"selected":"")+'>Reporter</option><option value="editor" '+(role==="editor"?"selected":"")+'>Editor</option></select><button class="btn light" data-role-save="'+safeText(u.id)+'" type="button">Save</button></div>')+'</td></tr>';
+ }).join("")+'</tbody></table>';
+ $("teamTable").querySelectorAll("[data-role-save]").forEach(button=>button.addEventListener("click",async()=>{
+  const id=button.dataset.roleSave,select=$("teamTable").querySelector('[data-role-select="'+CSS.escape(id)+'"]');
+  button.disabled=true;button.textContent="Saving…";
+  const {data,error}=await supabase.functions.invoke("manage-newsroom-team",{body:{action:"change_role",user_id:id,role:select.value}});
+  if(error||data?.error){message("teamMessage",data?.error||error?.message||"Could not update role.","error");button.disabled=false;button.textContent="Save";return;}
+  message("teamMessage",data.message||"Role updated.","ok");await loadTeam();
+ }));
+}
+$("inviteTeamForm").addEventListener("submit",async e=>{
+ e.preventDefault();hideMessage("teamMessage");$("inviteTeamButton").disabled=true;$("inviteTeamButton").textContent="Sending…";
+ try{
+  const {data,error}=await supabase.functions.invoke("manage-newsroom-team",{body:{action:"invite",email:$("teamEmail").value.trim(),display_name:$("teamName").value.trim(),role:$("teamRole").value}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||"Invitation failed.");
+  message("teamMessage",data.message||"Contributor added.","ok");$("inviteTeamForm").reset();await loadTeam();
+ }catch(err){message("teamMessage",err.message||"Invitation failed.","error");}
+ finally{$("inviteTeamButton").disabled=false;$("inviteTeamButton").textContent="Invite contributor";}
+});
+$("refreshTeam").addEventListener("click",loadTeam);
+
 function renderStories(){
  const query=$("filterSearch").value.trim().toLowerCase(), status=$("statusFilter").value;
  const list=stories.filter(s=>(!status||s.status===status)&&(!query||s.title.toLowerCase().includes(query)));
@@ -173,7 +218,7 @@ async function refreshSessionUser(){
  $("sideUser").textContent=(currentUser.email||"")+" · "+(currentRole||"pending role");
  $("accountEmail").value=currentUser.email||"";$("accountRole").value=currentRole||"Not assigned";
  if(currentRole==="admin"||currentRole==="editor"||currentRole==="reporter"){
-  show("appView");await loadCategories();await loadStories();setTab("stories");
+  show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");await loadCategories();await loadStories();setTab("stories");
  }else if((currentUser.email||"").toLowerCase()==="legacyprintsgh52@gmail.com"){
   show("bootstrapView");
  }else{
