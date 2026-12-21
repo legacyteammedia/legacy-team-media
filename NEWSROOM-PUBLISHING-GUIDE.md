@@ -122,3 +122,8 @@ No payment processor, ad-serving network or AdSense account is connected. Advert
 The commercial enquiry dashboard includes internal payment-record fields: agreed campaign price in Ghana cedis, amount received, calculated outstanding balance, payment status (`not_quoted`, `unpaid`, `partially_paid`, `paid`, or `refunded`), and an optional receipt or transaction reference. Only authorised editors and administrators can view or update these records. The database checks that payment status agrees with the entered amounts. For a refund, retain the original amount received and mark the record refunded; maintain the refund evidence in the internal reference/notes.
 
 This is a manual bookkeeping status only. No payment gateway, mobile-money checkout, card processing, webhook or automatic bank reconciliation is connected. Staff must verify a payment independently before marking it paid. Never store card numbers, PINs, passwords or mobile-money wallet credentials in newsroom notes.
+
+
+## Reader discovery updates (Phase 8)
+
+The homepage story finder searches published story headlines, summaries, article text and categories, with category filters and a live result count. Live database stories take precedence over duplicate fallback-feed entries. Sponsored stories carry a visible label on homepage cards and on article pages. Article recommendations prioritise stories from the same category and fall back to recent published stories when needed. The homepage navigation includes an accessible mobile menu.
