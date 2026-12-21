@@ -115,3 +115,10 @@ Commercial statuses are `new`, `contacted`, `negotiating`, `accepted` and `decli
 Articles default to `content_type = editorial`. Editors and administrators may classify content as `sponsored`, but a sponsor name and public disclosure are mandatory. The public article page displays a prominent sponsored-content disclosure. Reporters cannot change the content classification. Payment or sponsorship must never determine independent editorial conclusions, and paid promotion must not be presented as independent reporting.
 
 No payment processor, ad-serving network or AdSense account is connected. Advertising inventory is not sold automatically, and no third-party ads are displayed by this release.
+
+
+## Campaign payment tracking
+
+The commercial enquiry dashboard includes internal payment-record fields: agreed campaign price in Ghana cedis, amount received, calculated outstanding balance, payment status (`not_quoted`, `unpaid`, `partially_paid`, `paid`, or `refunded`), and an optional receipt or transaction reference. Only authorised editors and administrators can view or update these records. The database checks that payment status agrees with the entered amounts. For a refund, retain the original amount received and mark the record refunded; maintain the refund evidence in the internal reference/notes.
+
+This is a manual bookkeeping status only. No payment gateway, mobile-money checkout, card processing, webhook or automatic bank reconciliation is connected. Staff must verify a payment independently before marking it paid. Never store card numbers, PINs, passwords or mobile-money wallet credentials in newsroom notes.
