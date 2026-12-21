@@ -55,7 +55,7 @@ async function loadFeed(){
  try{
   const {data,error}=await supabase.from("articles").select("id,slug,title,excerpt,body,status,published_at,cover_image_url,byline,image_credit,sources,categories(name)").eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(60);
   if(error)throw error;
-  const live=(data||[]).map(a=>({id:a.id,title:a.title,category:a.categories?.name||"News",date:a.published_at?new Date(a.published_at).toISOString().slice(0,10):"",summary:a.excerpt||"",body:(a.body||"").split(/\n\s*\n/).filter(Boolean),author:a.byline||"Legacy Media Group",image:a.cover_image_url||"",imageCredit:a.image_credit||"",sources:Array.isArray(a.sources)?a.sources:[],published:true}));
+  const live=(data||[]).map(a=>({id:a.id,slug:a.slug,title:a.title,category:a.categories?.name||"News",date:a.published_at?new Date(a.published_at).toISOString().slice(0,10):"",summary:a.excerpt||"",body:(a.body||"").split(/\n\s*\n/).filter(Boolean),author:a.byline||"Legacy Media Group",image:a.cover_image_url||"",imageCredit:a.image_credit||"",sources:Array.isArray(a.sources)?a.sources:[],published:true}));
   const response=await fetch("stories.json");const staticStories=response.ok?await response.json():[];
   stories=[...live,...(Array.isArray(staticStories)?staticStories.filter(x=>x.published===true):[])];
  }catch(err){
