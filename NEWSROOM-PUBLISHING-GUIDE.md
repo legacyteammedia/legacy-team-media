@@ -77,7 +77,7 @@ Political, Economic, Business, Investigation, International, Sports and Entertai
 - Leaked-password protection is currently flagged as disabled in Supabase Auth and should be enabled in the project security settings.
 
 ## Current limitations
-- The analytics dashboard currently measures editorial output only; visitor and readership analytics have not yet been connected.
+- The newsroom analytics dashboard now includes editorial output and first-party audience page-view and share-action aggregates. Audience figures begin accumulating after tracking deployment and are not historical.
 - Notifications currently appear inside the newsroom only; external email, SMS, WhatsApp and push delivery are not configured.
 - The advertising page accepts private advertiser enquiries, which are reviewed in the newsroom commercial pipeline. Enquiry submissions do not create confirmed bookings. Sponsored articles can be classified by editors and administrators and require a sponsor name plus a public disclosure. No online payment processing, automatic ad serving, Google AdSense integration or paid membership is active.
 - Official public contact details and formal registration details still need to be supplied before launch.
