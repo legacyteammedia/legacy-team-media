@@ -60,6 +60,7 @@
 <div class="stats">
 <div class="stat"><span>All stories</span><strong id="statAll">0</strong></div>
 <div class="stat"><span>Drafts</span><strong id="statDraft">0</strong></div>
+<div class="stat"><span>Awaiting review</span><strong id="statReview">0</strong></div>
 <div class="stat"><span>Published</span><strong id="statPublished">0</strong></div>
 <div class="stat"><span>Scheduled</span><strong id="statScheduled">0</strong></div>
 </div>
@@ -168,6 +169,7 @@ async function loadStories(){
  if(error)throw error;stories=data||[];renderStories();
  $("statAll").textContent=stories.length;
  $("statDraft").textContent=stories.filter(s=>s.status==="draft").length;
+ $("statReview").textContent=stories.filter(s=>s.status==="in_review").length;
  $("statPublished").textContent=stories.filter(s=>s.status==="published").length;
  $("statScheduled").textContent=stories.filter(s=>s.status==="scheduled").length;
 }
