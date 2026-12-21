@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Legacy Media Group — news, ideas and stories from Ghana and the world.">
+<meta name="description" content="Independent news, reporting and analysis from Ghana, Africa and the world. Explore politics, business, economy, investigations, sports and culture from Legacy Media Group.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://legacyteammedia.github.io/legacy-team-media/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Legacy Media Group">
+<meta property="og:title" content="Legacy Media Group | Stories That Matter">
+<meta property="og:description" content="Independent news, reporting and analysis from Ghana, Africa and the world.">
+<meta property="og:url" content="https://legacyteammedia.github.io/legacy-team-media/">
+<meta name="twitter:card" content="summary">
 <title>Legacy Media Group | Stories That Matter</title>
 <style>
 :root{--blue:#0057D9;--gold:#D4AF37;--navy:#07172E;--ink:#172033;--muted:#667085;--paper:#F5F7FB;--line:#E4E7EC}
@@ -38,7 +46,7 @@ function render(){
  const items=stories.filter(s=>s.published===true&&(active==="All"||s.category===active)&&(s.title+" "+s.summary+" "+s.category).toLowerCase().includes(q));
  grid.innerHTML=items.length?items.map(s=>{
   const img=typeof s.image==="string"&&/^https:\/\//i.test(s.image)?'<img src="'+escapeHtml(s.image)+'" alt="'+escapeHtml(s.title||"News photograph")+'" loading="lazy">':"✦";
-  return '<article class="card"><div class="placeholder">'+img+'</div><div class="body"><div class="meta">'+escapeHtml(s.category)+' · '+escapeHtml(s.date)+'</div><h3>'+escapeHtml(s.title)+'</h3><p>'+escapeHtml(s.summary)+'</p><p><a href="article.html?id='+encodeURIComponent(s.id)+'" style="color:var(--blue);font-weight:800">READ FULL STORY →</a></p></div></article>';
+  return '<article class="card"><div class="placeholder">'+img+'</div><div class="body"><div class="meta">'+escapeHtml(s.category)+' · '+escapeHtml(s.date)+'</div><h3>'+escapeHtml(s.title)+'</h3><p>'+escapeHtml(s.summary)+'</p><p><a href="article.html?slug='+encodeURIComponent(s.slug||s.id)+'" style="color:var(--blue);font-weight:800">READ FULL STORY →</a></p></div></article>';
  }).join(""):'<div class="empty">Our newsroom is preparing its first verified reports. Please check back soon.</div>';
 }
 document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));b.classList.add("active");active=b.dataset.filter;render();}));
