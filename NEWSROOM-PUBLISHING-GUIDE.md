@@ -1,15 +1,36 @@
-# Legacy Team Media — Newsroom Publishing Guide
+# Legacy Media Group — Newsroom Operations Guide
+
+## Live newsroom links
+- Public website: https://legacyteammedia.github.io/legacy-team-media/
+- Newsroom sign-in: https://legacyteammedia.github.io/legacy-team-media/newsroom-app.html
+- Contributor applications: https://legacyteammedia.github.io/legacy-team-media/join.html
+
+## Roles and permissions
+- **Administrator:** manages contributor accounts and roles, reviews applications, creates and edits stories, and can publish, schedule, archive or delete stories.
+- **Editor:** reviews contributor applications and newsroom stories, edits copy and can publish or schedule stories.
+- **Reporter:** creates and edits their own draft submissions. Reporters cannot publish directly.
+- Access roles are stored in Supabase Auth app metadata and enforced by database row-level security. Never assign roles through user-editable profile metadata.
+
+## Contributor recruitment
+1. Prospective contributors submit the public application form on the Join Us page.
+2. Applications are stored privately in the database; only authorised editors and administrators can review them.
+3. Use the Applications tab to update status (new, reviewing, shortlisted, accepted or declined) and record internal notes.
+4. Use Team Management to invite a contributor or assign an existing account as Reporter or Editor.
+5. Do not promise paid employment unless compensation and terms have been approved and communicated in writing. Some opportunities may be voluntary; clarify this before a contributor accepts.
 
 ## Publishing workflow
-1. A reporter submits a draft with headline, category, author, publication date, location where relevant, summary, full copy, image/credit and source links.
-2. The editor checks facts, names, dates, figures, context, balance, spelling and legal/safety risks.
+1. A reporter or editor creates a story with headline, category, byline, summary, full copy, image/credit and source links.
+2. Reporters save drafts for editorial review. Editors and administrators check facts, names, dates, figures, context, balance, spelling and legal/safety risks.
 3. Serious allegations are checked with primary documents and a fair opportunity to respond.
 4. The editor confirms image rights, caption and attribution.
-5. Publish only after approval. Keep a record of sources and material edits.
+5. An editor or administrator publishes only after approval. Published articles are read from the database by the public homepage and article page.
 6. Correct errors transparently and update the article when facts change.
 
+## Scheduling note
+The newsroom can save a story with a future scheduled date. Automatic publication at the scheduled time has not yet been implemented. Until the scheduler is added and tested, an editor must return to the newsroom and publish the story manually when it is ready.
+
 ## Categories
-Politics, Economy, Business, Education, Investigation, International, Sports and Entertainment.
+Political, Economic, Business, Investigation, International, Sports and Entertainment. Additional categories can be introduced through the category-management workflow when available.
 
 ## Story template
 - Headline: specific, accurate and not sensationalised.
@@ -20,9 +41,9 @@ Politics, Economy, Business, Education, Investigation, International, Sports and
 - Sources: reliable primary sources first; link documents and statements where possible.
 - Author/editor: real names or approved newsroom bylines only.
 - Image: licensed/owned image with accurate caption and credit.
-- Status: draft / fact-check / editor review / approved / published / corrected.
+- Status: draft / scheduled / published / archived.
 
-## Non-negotiable rules
+## Non-negotiable editorial rules
 - Never invent or embellish facts, quotes, sources, statistics or eyewitness accounts.
 - Never publish AI-generated text or images as verified reporting without human fact-checking and appropriate disclosure.
 - Distinguish allegation, opinion and established fact.
@@ -30,5 +51,14 @@ Politics, Economy, Business, Education, Investigation, International, Sports and
 - Do not publish private personal information without a clear public-interest justification and editorial approval.
 - Do not publish a story solely to meet a posting schedule.
 
-## Website status
-The current website repository contains a static homepage and article template. It does not yet include a secure editorial CMS, reporter logins, media library or automated publishing workflow. Until those are built, publishing requires a controlled code/content update and a deployment check. Do not give reporters repository write access as a substitute for a newsroom CMS.
+## Security and privacy
+- Never share administrator passwords, Supabase service-role keys or private access tokens.
+- Use individual accounts; do not share one newsroom login with reporters.
+- Applicant details are confidential recruitment information. Do not export or share them outside authorised hiring/review work.
+- Review access when a contributor leaves the organisation.
+- Leaked-password protection is currently flagged as disabled in Supabase Auth and should be enabled in the project security settings.
+
+## Current limitations
+- Automated scheduled publishing is not yet available.
+- The public advertising and membership sections are informational placeholders; payment, ad serving and paid memberships are not active.
+- Official public contact details and formal registration details still need to be supplied before launch.
