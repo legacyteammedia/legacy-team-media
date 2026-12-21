@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Configure GitHub Pages
+      - name: Add published stories to sitemap\n        env:\n          SUPABASE_URL: https://mgmzfayowrhkytzledkg.supabase.co\n          SUPABASE_PUBLISHABLE_KEY: sb_publishable_eLD5aF234qYaF9XF-Andkw_lDQJJKhs\n        run: python3 scripts/generate_sitemap.py\n      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
