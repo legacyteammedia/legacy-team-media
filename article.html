@@ -15,7 +15,7 @@ const canonicalLink=document.getElementById('canonicalLink');
 const setMeta=(key,value,property=false)=>{let el=document.querySelector((property?'meta[property="':'meta[name="')+key+'"]');if(el)el.content=value;};
 function updateStoryMetadata(story){
  const clean=(story.summary||'Read this report from Legacy Media Group.').replace(/\s+/g,' ').slice(0,220);
- const canonical='https://legacyteammedia.github.io/legacy-team-media/article.html?slug='+encodeURIComponent(story.slug||story.id);
+ const canonical='https://legacyteammedia.github.io/legacy-team-media/article.html?'+(story.slug?'slug='+encodeURIComponent(story.slug):'id='+encodeURIComponent(story.id));
  const image=story.image&&/^https:\/\//i.test(story.image)?story.image:'';
  document.title=story.title+' | Legacy Media Group';if(canonicalLink)canonicalLink.href=canonical;
  setMeta('description',clean);setMeta('og:title',document.title,true);setMeta('og:description',clean,true);setMeta('og:url',canonical,true);if(image)setMeta('og:image',image,true);setMeta('twitter:title',document.title);setMeta('twitter:description',clean);if(image)setMeta('twitter:image',image);
