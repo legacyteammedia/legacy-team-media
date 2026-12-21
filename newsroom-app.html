@@ -69,6 +69,7 @@
 <button data-tab="write">＋ &nbsp; Write a story</button>
 <button data-tab="account">◉ &nbsp; My account</button>
 <button data-tab="team" id="teamNav" class="hidden">♙ &nbsp; Team management</button>
+<button data-tab="applications" id="applicationsNav" class="hidden">✉ &nbsp; Applications</button>
 <div class="user" id="sideUser"></div>
 </aside>
 <div class="maincol">
@@ -120,6 +121,13 @@
 <div class="toolbar" style="margin-top:24px"><div><h3 style="margin:0">Newsroom accounts</h3><div class="small">Role changes take effect after the member signs in again.</div></div></div>
 <div id="teamTable" class="tablewrap"><div class="empty">Loading team accounts…</div></div>
 </section>
+
+<section id="applicationsTab" class="panel hidden">
+<div class="toolbar"><div><h2 style="margin:0">Contributor applications</h2><div class="small">Review people who have applied to join the newsroom.</div></div><button class="btn light" id="refreshApplications" type="button">Refresh list</button></div>
+<div id="applicationsMessage" class="notice hidden" role="status"></div>
+<div class="toolbar"><div class="small">Applicant details are visible only to authorised newsroom editors and administrators.</div><select id="applicationStatusFilter"><option value="">All statuses</option><option value="new">New</option><option value="reviewing">Reviewing</option><option value="shortlisted">Shortlisted</option><option value="accepted">Accepted</option><option value="declined">Declined</option></select></div>
+<div id="applicationsTable" class="tablewrap"><div class="empty">Loading applications…</div></div>
+</section>
 </div>
 </div>
 </section>
@@ -146,7 +154,7 @@ function dateLabel(value){if(!value)return "—";const d=new Date(value);return 
 function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function statusPill(s){return '<span class="status '+safeText(s)+'">'+safeText(s)+'</span>';}
 function roleCanPublish(){return currentRole==="admin"||currentRole==="editor";}
-function setTab(tab){["stories","write","account","team"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);const nav=document.querySelector(`[data-tab="${t}"]`);if(nav)nav.classList.toggle("active",t===tab);});if(tab==="team"&&currentRole==="admin")loadTeam();}
+function setTab(tab){["stories","write","account","team","applications"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);const nav=document.querySelector(`[data-tab="${t}"]`);if(nav)nav.classList.toggle("active",t===tab);});if(tab==="team"&&currentRole==="admin")loadTeam();if(tab==="applications"&&(currentRole==="admin"||currentRole==="editor"))loadApplications();}
 function setEditorPermissions(){const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&o.value!=="draft")o.disabled=true;});$("statusHint").textContent=roleCanPublish()?"Editors and administrators can publish or schedule after editorial checks.":"Reporter submissions are saved as drafts for editor review.";if(!roleCanPublish())status.value="draft";}
 
 async function loadCategories(){
@@ -193,6 +201,26 @@ $("inviteTeamForm").addEventListener("submit",async e=>{
 });
 $("refreshTeam").addEventListener("click",loadTeam);
 
+async function loadApplications(){
+ if(!["admin","editor"].includes(currentRole))return;
+ $("applicationsTable").innerHTML='<div class="empty">Loading applications…</div>';
+ const {data,error}=await supabase.from("contributor_applications").select("id,full_name,email,phone,location,desired_role,experience,portfolio_url,availability,motivation,status,admin_notes,created_at").order("created_at",{ascending:false}).limit(200);
+ if(error){$("applicationsTable").innerHTML='<div class="empty">Could not load applications. '+safeText(error.message)+'</div>';return;}
+ const filter=$("applicationStatusFilter").value;
+ const rows=(data||[]).filter(a=>!filter||a.status===filter);
+ if(!rows.length){$("applicationsTable").innerHTML='<div class="empty">No applications in this view yet.</div>';return;}
+ $("applicationsTable").innerHTML=rows.map(a=>'<article class="panel" style="margin:12px 0;padding:16px"><div class="toolbar"><div><h3 style="margin:0">'+safeText(a.full_name)+'</h3><div class="small">'+safeText(a.email)+' · '+safeText(a.location)+' · '+safeText(dateLabel(a.created_at))+'</div></div>'+statusPill(a.status)+'</div><p><strong>Interested in:</strong> '+safeText(a.desired_role)+' · <strong>Availability:</strong> '+safeText(a.availability)+'</p>'+(a.phone?'<p><strong>Phone:</strong> '+safeText(a.phone)+'</p>':'')+(a.experience?'<p><strong>Experience:</strong> '+safeText(a.experience)+'</p>':'')+'<p><strong>Why they applied:</strong><br>'+safeText(a.motivation)+'</p>'+(a.portfolio_url?'<p><strong>Work sample:</strong> <a href="'+safeText(a.portfolio_url)+'" target="_blank" rel="noopener noreferrer">Open portfolio</a></p>':'')+'<div class="editorgrid"><div class="field"><label for="app-status-'+safeText(a.id)+'">Application status</label><select id="app-status-'+safeText(a.id)+'" data-app-status="'+safeText(a.id)+'"><option value="new" '+(a.status==="new"?"selected":"")+'>New</option><option value="reviewing" '+(a.status==="reviewing"?"selected":"")+'>Reviewing</option><option value="shortlisted" '+(a.status==="shortlisted"?"selected":"")+'>Shortlisted</option><option value="accepted" '+(a.status==="accepted"?"selected":"")+'>Accepted</option><option value="declined" '+(a.status==="declined"?"selected":"")+'>Declined</option></select></div><div class="field"><label for="app-notes-'+safeText(a.id)+'">Internal review notes</label><input id="app-notes-'+safeText(a.id)+'" data-app-notes="'+safeText(a.id)+'" maxlength="1500" value="'+safeText(a.admin_notes||"")+'" placeholder="Private notes for the editorial team"></div></div><button class="btn light" type="button" data-app-save="'+safeText(a.id)+'">Save review</button></article>').join("");
+ $("applicationsTable").querySelectorAll("[data-app-save]").forEach(button=>button.addEventListener("click",async()=>{
+  const id=button.dataset.appSave,status=$("applicationsTable").querySelector('[data-app-status="'+id+'"]').value,notes=$("applicationsTable").querySelector('[data-app-notes="'+id+'"]').value.trim();
+  button.disabled=true;button.textContent="Saving…";
+  const {error}=await supabase.from("contributor_applications").update({status,admin_notes:notes,reviewed_by:currentUser.id,reviewed_at:new Date().toISOString()}).eq("id",id);
+  if(error){message("applicationsMessage",error.message,"error");button.disabled=false;button.textContent="Save review";return;}
+  message("applicationsMessage","Application review saved.","ok");await loadApplications();
+ }));
+}
+$("refreshApplications").addEventListener("click",loadApplications);
+$("applicationStatusFilter").addEventListener("change",loadApplications);
+
 function renderStories(){
  const query=$("filterSearch").value.trim().toLowerCase(), status=$("statusFilter").value;
  const list=stories.filter(s=>(!status||s.status===status)&&(!query||s.title.toLowerCase().includes(query)));
@@ -218,7 +246,7 @@ async function refreshSessionUser(){
  $("sideUser").textContent=(currentUser.email||"")+" · "+(currentRole||"pending role");
  $("accountEmail").value=currentUser.email||"";$("accountRole").value=currentRole||"Not assigned";
  if(currentRole==="admin"||currentRole==="editor"||currentRole==="reporter"){
-  show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");await loadCategories();await loadStories();setTab("stories");
+  show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");$("applicationsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));await loadCategories();await loadStories();setTab("stories");
  }else if((currentUser.email||"").toLowerCase()==="legacyprintsgh52@gmail.com"){
   show("bootstrapView");
  }else{
