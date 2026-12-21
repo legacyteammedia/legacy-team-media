@@ -92,3 +92,12 @@ Article pages add an estimated reading time, share links for WhatsApp, Facebook 
 The sitemap generator runs during deployment and hourly. It reads only published, already-due stories through the public Supabase policy and adds their article URLs to the sitemap. The generator uses the public publishable key only; no service-role or secret key is included. The static sitemap and robots.txt remain available at the site root.
 
 These discovery features do not guarantee search ranking, audience growth or traffic. Submit the sitemap in Google Search Console and Bing Webmaster Tools once the organisation has verified ownership of the site. Visitor analytics and newsletter delivery remain separate future integrations.
+
+
+## Audience measurement
+
+The public homepage and article pages load `audience-analytics.js`, which records privacy-minimised page-view events in Supabase. The browser uses a random session identifier stored in session storage, not a persistent cross-visit identifier. It records the page path and, when available, only the hostname of an external referrer. Same-page reloads are debounced for 30 seconds per browser-tab session. The analytics table does not store names, email addresses, full referrer URLs, query parameters or IP addresses.
+
+The `audience_page_views` table has Row Level Security enabled. Public visitors may insert constrained page-view rows but cannot read, update or delete them. Only authenticated newsroom users whose trusted app metadata role is admin or editor can read the analytics views. The audience dashboard in the newsroom displays page views, approximate tab sessions, daily activity, popular pages and referral hostnames for the last 30 days.
+
+Session counts are approximate browser-tab sessions, not verified unique people. This is a first-party baseline and not a replacement for a specialist analytics platform. The analytics feature is not intended for advertising attribution or demographic profiling. Infrastructure providers may independently process request logs under their own service terms.
