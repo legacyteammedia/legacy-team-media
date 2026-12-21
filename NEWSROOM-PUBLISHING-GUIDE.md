@@ -8,7 +8,7 @@
 ## Roles and permissions
 - **Administrator:** manages contributor accounts and roles, reviews applications, creates and edits stories, and can publish, schedule, archive or delete stories.
 - **Editor:** reviews contributor applications and newsroom stories, edits copy and can publish or schedule stories.
-- **Reporter:** creates and edits their own draft submissions. Reporters cannot publish directly.
+- **Reporter:** creates and edits their own drafts, submits stories for review, and responds to editor correction notes. Reporters cannot publish directly.
 - Access roles are stored in Supabase Auth app metadata and enforced by database row-level security. Never assign roles through user-editable profile metadata.
 
 ## Contributor recruitment
@@ -37,6 +37,10 @@ Editorial notes and review metadata are stored with the article. The database po
 ## Automatic scheduling
 The newsroom now runs an automated publishing job every minute. Stories saved with status `scheduled` and a `published_at` time in the past are automatically changed to `published`; the public homepage and article feed can then display them. The scheduled time is entered in the newsroom using Ghana local time (UTC). Only editors and administrators can schedule stories. Check Supabase Cron job history for `legacy-media-auto-publish` if a scheduled story does not appear. The job should be monitored periodically.
 
+## Newsroom analytics
+
+The **Analytics** tab is available to administrators and editors. It reports total accessible stories, published stories, stories published in the current month, items awaiting review, six-month publication trends, published stories by category, published output by contributor, and counts across the editorial status pipeline. Metrics are calculated from newsroom article records and follow the signed-in user's database permissions. The dashboard currently measures editorial production, not website visitors, unique readers, page views, or advertising performance. It displays up to the latest 1,000 accessible article records for breakdowns; the total story count is shown separately.
+
 ## Categories
 Political, Economic, Business, Investigation, International, Sports and Entertainment. Additional categories can be introduced through the category-management workflow when available.
 
@@ -49,7 +53,7 @@ Political, Economic, Business, Investigation, International, Sports and Entertai
 - Sources: reliable primary sources first; link documents and statements where possible.
 - Author/editor: real names or approved newsroom bylines only.
 - Image: licensed/owned image with accurate caption and credit.
-- Status: draft / scheduled / published / archived.
+- Status: draft / in review / needs revision / scheduled / published / archived.
 
 ## Non-negotiable editorial rules
 - Never invent or embellish facts, quotes, sources, statistics or eyewitness accounts.
@@ -67,6 +71,6 @@ Political, Economic, Business, Investigation, International, Sports and Entertai
 - Leaked-password protection is currently flagged as disabled in Supabase Auth and should be enabled in the project security settings.
 
 ## Current limitations
-- Automated scheduled publishing is not yet available.
+- The analytics dashboard currently measures editorial output only; visitor and readership analytics have not yet been connected.
 - The public advertising and membership sections are informational placeholders; payment, ad serving and paid memberships are not active.
 - Official public contact details and formal registration details still need to be supplied before launch.
