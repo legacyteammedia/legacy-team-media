@@ -31,6 +31,17 @@
 <p class="small" style="margin-top:18px">Access is limited to approved administrators, editors and reporters. Never share your password or verification codes.</p>
 </section>
 
+<section id="resetView" class="login hidden">
+<div class="eyebrow">Account recovery</div>
+<h1>Set a new password.</h1>
+<p class="muted">Choose a strong password for your newsroom account.</p>
+<div id="resetMessage" class="notice hidden" role="status"></div>
+<form id="updatePasswordForm">
+<div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="10" required placeholder="At least 10 characters"></div>
+<button class="btn" id="updatePasswordButton" type="submit" style="width:100%">Update password</button>
+</form>
+</section>
+
 <section id="bootstrapView" class="login hidden">
 <div class="eyebrow">One-time owner setup</div>
 <h1>Activate administrator access.</h1>
@@ -113,7 +124,7 @@ let categories = [];
 let stories = [];
 let activeImageUrl = null;
 
-function show(id){["loginView","bootstrapView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function show(id){["loginView","resetView","bootstrapView","appView"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 function message(id,text,type="notice"){const el=$(id);el.textContent=text;el.className="notice "+(type==="error"?"error":type==="ok"?"ok":type==="warn"?"warn":"");}
 function hideMessage(id){$(id).classList.add("hidden");}
 function slugify(text){return text.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,90)||"story";}
@@ -240,9 +251,16 @@ $("deleteArticle").addEventListener("click",async()=>{
  if(error){message("editorMessage",error.message,"error");return;}
  clearEditor();await loadStories();setTab("stories");
 });
+$("updatePasswordForm").addEventListener("submit",async e=>{
+ e.preventDefault();hideMessage("resetMessage");$("updatePasswordButton").disabled=true;
+ const {error}=await supabase.auth.updateUser({password:$("newPassword").value});
+ $("updatePasswordButton").disabled=false;
+ if(error){message("resetMessage",error.message,"error");return;}
+ await supabase.auth.signOut();$("newPassword").value="";show("loginView");message("loginMessage","Password updated. Sign in with your new password.","ok");
+});
 supabase.auth.onAuthStateChange(async(event,session)=>{
  if(event==="SIGNED_OUT"){currentUser=null;currentRole=null;show("loginView");}
- if(event==="PASSWORD_RECOVERY"){show("loginView");message("loginMessage","You opened a password reset link. Enter your new password in the password field and use the password update link in your account email if prompted.","ok");}
+ if(event==="PASSWORD_RECOVERY"){show("resetView");}
 });
 try{await refreshSessionUser();}catch(err){show("loginView");message("loginMessage",err.message||"Unable to connect to the newsroom.","error");}
 </script>
