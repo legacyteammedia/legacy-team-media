@@ -81,3 +81,14 @@ Political, Economic, Business, Investigation, International, Sports and Entertai
 - Notifications currently appear inside the newsroom only; external email, SMS, WhatsApp and push delivery are not configured.
 - The public advertising and membership sections are informational placeholders; payment, ad serving and paid memberships are not active.
 - Official public contact details and formal registration details still need to be supplied before launch.
+
+
+## Audience discovery and sharing
+
+The public homepage now has a search-focused description, canonical URL, index/follow directives and Open Graph website metadata. Public story cards link to the article slug where available and fall back to the article ID when a story has no slug.
+
+Article pages add an estimated reading time, share links for WhatsApp, Facebook and X, a copy-link action, related published stories, a canonical URL, and NewsArticle structured data. Metadata is updated from the published article record in the browser. Search engines that render JavaScript may process these updates; some social preview crawlers do not execute page JavaScript, so fully unique per-story social preview cards are not guaranteed on this static GitHub Pages setup.
+
+The sitemap generator runs during deployment and hourly. It reads only published, already-due stories through the public Supabase policy and adds their article URLs to the sitemap. The generator uses the public publishable key only; no service-role or secret key is included. The static sitemap and robots.txt remain available at the site root.
+
+These discovery features do not guarantee search ranking, audience growth or traffic. Submit the sitemap in Google Search Console and Bing Webmaster Tools once the organisation has verified ownership of the site. Visitor analytics and newsletter delivery remain separate future integrations.
