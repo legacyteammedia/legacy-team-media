@@ -75,7 +75,7 @@
 <div class="maincol">
 <section id="storiesTab" class="panel">
 <div class="toolbar"><div><h2 style="margin:0">News articles</h2><div class="small">Review drafts, manage publication and edit reports.</div></div><button class="btn" id="newStory">＋ New story</button></div>
-<div class="toolbar"><input id="filterSearch" type="search" placeholder="Search headlines…" aria-label="Search headlines"><select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="scheduled">Scheduled</option><option value="archived">Archived</option></select></div>
+<div class="toolbar"><input id="filterSearch" type="search" placeholder="Search headlines…" aria-label="Search headlines"><select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option value="draft">Draft</option><option value="in_review">In review</option><option value="needs_revision">Needs revision</option><option value="published">Published</option><option value="scheduled">Scheduled</option><option value="archived">Archived</option></select></div>
 <div id="storyTable" class="tablewrap"><div class="empty">Loading stories…</div></div>
 </section>
 
@@ -93,7 +93,8 @@
 <div class="field full"><label for="storySources">Sources (one per line: label | https://source-link)</label><textarea id="storySources" style="min-height:90px" placeholder="Ghana Statistical Service | https://example.com/report"></textarea><div class="small">Record source links used for verification. Only HTTPS links are accepted.</div></div>
 <div class="field"><label for="storyImage">Featured photograph</label><input id="storyImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><img id="imagePreview" class="imagepreview hidden" alt="Selected story image preview"><div class="small">JPG, PNG, WEBP or GIF. Maximum 10 MB.</div></div>
 <div class="field"><label for="imageCredit">Image credit / caption</label><input id="imageCredit" maxlength="180" placeholder="Photographer / source / caption"></div>
-<div class="field"><label for="storyStatus">Publication status</label><select id="storyStatus"><option value="draft">Save as draft</option><option value="published">Publish now</option><option value="scheduled">Schedule publication</option><option value="archived">Archive</option></select><div class="small" id="statusHint">Reporters can submit drafts for editorial review.</div></div>
+<div class="field"><label for="storyStatus">Publication status</label><select id="storyStatus"><option value="draft">Save as draft</option><option value="in_review">Submit for editorial review</option><option value="needs_revision" disabled>Return for corrections</option><option value="published">Publish now</option><option value="scheduled">Schedule publication</option><option value="archived">Archive</option></select><div class="small" id="statusHint">Reporters can submit drafts for editorial review.</div></div>
+<div class="field full" id="editorialNotesField"><label for="editorialNotes">Editor feedback / correction notes</label><textarea id="editorialNotes" style="min-height:90px" placeholder="Explain corrections required, verification gaps, or editorial decisions."></textarea><div class="small">Visible to the assigned reporter and newsroom editors.</div></div>
 <div class="field"><label for="publishAt">Schedule date and time</label><input id="publishAt" type="datetime-local"><div class="small">Required when scheduling a story. Scheduled stories publish automatically at this time (Ghana time).</div></div>
 </div>
 <label class="checkline"><input id="featured" type="checkbox"> Feature this story on the homepage</label>
@@ -155,7 +156,7 @@ function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&
 function statusPill(s){return '<span class="status '+safeText(s)+'">'+safeText(s)+'</span>';}
 function roleCanPublish(){return currentRole==="admin"||currentRole==="editor";}
 function setTab(tab){["stories","write","account","team","applications"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);const nav=document.querySelector(`[data-tab="${t}"]`);if(nav)nav.classList.toggle("active",t===tab);});if(tab==="team"&&currentRole==="admin")loadTeam();if(tab==="applications"&&(currentRole==="admin"||currentRole==="editor"))loadApplications();}
-function setEditorPermissions(){const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&o.value!=="draft")o.disabled=true;});$("statusHint").textContent=roleCanPublish()?"Editors and administrators can publish immediately or schedule automatic publication after editorial checks.":"Reporter submissions are saved as drafts for editor review.";if(!roleCanPublish())status.value="draft";}
+function setEditorPermissions(){const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&!["draft","in_review"].includes(o.value))o.disabled=true;});$("editorialNotesField").classList.toggle("hidden",!roleCanPublish());$("statusHint").textContent=roleCanPublish()?"Review submissions, return reports for corrections, publish, or schedule approved stories.":"Save a draft or submit it for editorial review. You cannot publish your own report.";if(!roleCanPublish()&&!["draft","in_review"].includes(status.value))status.value="draft";}
 
 async function loadCategories(){
  const {data,error}=await supabase.from("categories").select("id,name,slug").order("name");
@@ -163,7 +164,7 @@ async function loadCategories(){
  $("storyCategory").innerHTML=categories.map(c=>'<option value="'+safeText(c.id)+'">'+safeText(c.name)+'</option>').join("");
 }
 async function loadStories(){
- const {data,error}=await supabase.from("articles").select("id,title,slug,excerpt,status,is_featured,published_at,created_at,cover_image_url,category_id,author_id,byline,image_credit,sources,categories(name),profiles(display_name)").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await supabase.from("articles").select("id,title,slug,excerpt,status,is_featured,published_at,created_at,cover_image_url,category_id,author_id,byline,image_credit,sources,editorial_notes,reviewed_by,reviewed_at,categories(name),profiles(display_name)").order("created_at",{ascending:false}).limit(100);
  if(error)throw error;stories=data||[];renderStories();
  $("statAll").textContent=stories.length;
  $("statDraft").textContent=stories.filter(s=>s.status==="draft").length;
@@ -234,7 +235,7 @@ function clearEditor(){
 function editStory(id){
  const s=stories.find(x=>x.id===id);if(!s)return;
  $("articleId").value=s.id;$("storyTitle").value=s.title||"";$("storyCategory").value=s.category_id||"";$("storyAuthor").value=s.byline||s.profiles?.display_name||currentUser.email||"";
- $("storySummary").value=s.excerpt||"";$("storyBody").value=s.body||"";$("storySources").value=Array.isArray(s.sources)?s.sources.map(x=>(x.label||"Source")+" | "+(x.url||"")).join("\n"):"";$("imageCredit").value=s.image_credit||"";$("storyStatus").value=s.status||"draft";$("featured").checked=!!s.is_featured;$("publishAt").value=s.published_at?new Date(s.published_at).toISOString().slice(0,16):"";
+ $("storySummary").value=s.excerpt||"";$("storyBody").value=s.body||"";$("editorialNotes").value=s.editorial_notes||"";$("storySources").value=Array.isArray(s.sources)?s.sources.map(x=>(x.label||"Source")+" | "+(x.url||"")).join("\n"):"";$("imageCredit").value=s.image_credit||"";$("storyStatus").value=s.status||"draft";$("featured").checked=!!s.is_featured;$("publishAt").value=s.published_at?new Date(s.published_at).toISOString().slice(0,16):"";
  activeImageUrl=s.cover_image_url||null;if(activeImageUrl){$("imagePreview").src=activeImageUrl;$("imagePreview").classList.remove("hidden");}else $("imagePreview").classList.add("hidden");
  $("editorTitle").textContent="Edit story";$("deleteArticle").classList.toggle("hidden",currentRole!=="admin");setEditorPermissions();if(roleCanPublish())$("storyStatus").value=s.status||"draft";setTab("write");
 }
@@ -289,7 +290,7 @@ $("storyImage").addEventListener("change",()=>{
 $("articleForm").addEventListener("submit",async e=>{
  e.preventDefault();hideMessage("editorMessage");
  const id=$("articleId").value||null,title=$("storyTitle").value.trim(),categoryId=$("storyCategory").value;
- const status=roleCanPublish()?$("storyStatus").value:"draft";
+ const status=$("storyStatus").value;
  const scheduled=$("publishAt").value?new Date($("publishAt").value).toISOString():null;
  if(status==="scheduled"&&(!scheduled||new Date(scheduled)<=new Date())){message("editorMessage","Choose a future date and time for scheduled publication.","error");return;}
  if(!categoryId){message("editorMessage","Choose a news category.","error");return;}
@@ -308,11 +309,12 @@ $("articleForm").addEventListener("submit",async e=>{
   const publishedAt=status==="published"?new Date().toISOString():status==="scheduled"?scheduled:null;
   const sources=$("storySources").value.split("\n").map(line=>{const parts=line.split("|");return {label:(parts[0]||"").trim(),url:(parts.slice(1).join("|")||"").trim()};}).filter(x=>x.label&&x.url);if(sources.some(x=>!/^https:\/\//i.test(x.url)))throw new Error("Every source link must begin with https://.");
   const payload={title,slug:slugify(title)+"-"+Date.now().toString().slice(-6),excerpt:$("storySummary").value.trim(),body:$("storyBody").value.trim(),byline:$("storyAuthor").value.trim(),image_credit:$("imageCredit").value.trim(),sources,category_id:categoryId,author_id:id?(stories.find(s=>s.id===id)?.author_id||currentUser.id):currentUser.id,cover_image_url:imageUrl,status,is_featured:$("featured").checked,published_at:publishedAt,updated_at:new Date().toISOString()};
+  if(roleCanPublish()){payload.editorial_notes=$("editorialNotes").value.trim()||null;payload.reviewed_by=currentUser.id;payload.reviewed_at=new Date().toISOString();}
   let result;
   if(id){delete payload.author_id;delete payload.slug;result=await supabase.from("articles").update(payload).eq("id",id).select("id").single();}
   else result=await supabase.from("articles").insert(payload).select("id").single();
   if(result.error)throw result.error;
-  message("editorMessage",status==="published"?"Story published. It is now available in the public website feed.":"Story saved successfully in the newsroom database.","ok");
+  message("editorMessage",status==="published"?"Story published and available on the public website.":status==="scheduled"?"Story approved and scheduled for automatic publication.":status==="in_review"?"Story submitted to the editors for review.":status==="needs_revision"?"Story returned to the reporter with correction notes.":"Story saved successfully in the newsroom database.","ok");
   await loadStories();clearEditor();setTab("stories");
  }catch(err){message("editorMessage",err.message||"Could not save story.","error");}
  finally{$("saveArticle").disabled=false;$("saveArticle").textContent="Save story";}
