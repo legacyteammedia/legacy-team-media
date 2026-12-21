@@ -26,6 +26,14 @@
 5. An editor or administrator publishes only after approval. Published articles are read from the database by the public homepage and article page.
 6. Correct errors transparently and update the article when facts change.
 
+## Editorial submission and review workflow
+
+Reporters create stories as drafts and submit completed reports using the **Submit for editorial review** status. Submitted stories move to `in_review` and remain private from the public website. Reporters can view their own submissions; editors and administrators can review all newsroom stories.
+
+Editors and administrators can record feedback in the editorial notes field. If corrections are required, set the story to `needs_revision` and explain the required changes. The reporter can then edit the returned story and submit it again for review. Editors may publish an approved report immediately, schedule it for automatic publication, or archive it. Reporters cannot publish, schedule, archive, or feature stories.
+
+Editorial notes and review metadata are stored with the article. The database policies enforce reporter ownership and prevent reporters from changing a submitted story directly into a published or scheduled state. Only published stories are visible to the public.
+
 ## Automatic scheduling
 The newsroom now runs an automated publishing job every minute. Stories saved with status `scheduled` and a `published_at` time in the past are automatically changed to `published`; the public homepage and article feed can then display them. The scheduled time is entered in the newsroom using Ghana local time (UTC). Only editors and administrators can schedule stories. Check Supabase Cron job history for `legacy-media-auto-publish` if a scheduled story does not appear. The job should be monitored periodically.
 
