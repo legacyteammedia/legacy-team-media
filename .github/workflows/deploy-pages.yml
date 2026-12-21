@@ -35,6 +35,8 @@ jobs:
           PY
           node --check /tmp/index.html.mjs
           node --check /tmp/article.html.mjs
+          cp audience-analytics.js /tmp/audience-analytics.mjs
+          node --check /tmp/audience-analytics.mjs
           python3 -m py_compile scripts/generate_sitemap.py
       - name: Add published stories to sitemap
         env:
