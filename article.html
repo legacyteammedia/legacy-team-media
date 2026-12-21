@@ -14,9 +14,9 @@ const videoSection=document.getElementById('storyVideo'),videoFrame=document.get
 const canonicalLink=document.getElementById('canonicalLink');
 const setMeta=(key,value,property=false)=>{let el=document.querySelector((property?'meta[property="':'meta[name="')+key+'"]');if(el)el.content=value;};
 function updateStoryMetadata(story){
- const clean=(story.summary||'Read this report from Legacy Media Group.').replace(/\\s+/g,' ').slice(0,220);
+ const clean=(story.summary||'Read this report from Legacy Media Group.').replace(/\s+/g,' ').slice(0,220);
  const canonical='https://legacyteammedia.github.io/legacy-team-media/article.html?slug='+encodeURIComponent(story.slug||story.id);
- const image=story.image&&/^https:\\/\\//i.test(story.image)?story.image:'https://legacyteammedia.github.io/legacy-team-media/assets/legacy-media-social.jpg';
+ const image=story.image&&/^https:\/\//i.test(story.image)?story.image:'https://legacyteammedia.github.io/legacy-team-media/assets/legacy-media-social.jpg';
  document.title=story.title+' | Legacy Media Group';if(canonicalLink)canonicalLink.href=canonical;
  setMeta('description',clean);setMeta('og:title',document.title,true);setMeta('og:description',clean,true);setMeta('og:url',canonical,true);setMeta('og:image',image,true);setMeta('twitter:title',document.title);setMeta('twitter:description',clean);setMeta('twitter:image',image);
  const data={ '@context':'https://schema.org','@type':'NewsArticle',headline:story.title,description:clean,datePublished:story.datePublished||story.date, dateModified:story.dateModified||story.date,author:{'@type':'Person',name:story.author||'Legacy Media Group'},publisher:{'@type':'Organization',name:'Legacy Media Group',url:'https://legacyteammedia.github.io/legacy-team-media/'},mainEntityOfPage:canonical,image:image};
