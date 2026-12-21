@@ -101,3 +101,6 @@ The public homepage and article pages load `audience-analytics.js`, which record
 The `audience_page_views` table has Row Level Security enabled. Public visitors may insert constrained page-view rows but cannot read, update or delete them. Only authenticated newsroom users whose trusted app metadata role is admin or editor can read the analytics views. The audience dashboard in the newsroom displays page views, approximate tab sessions, daily activity, popular pages and referral hostnames for the last 30 days.
 
 Session counts are approximate browser-tab sessions, not verified unique people. This is a first-party baseline and not a replacement for a specialist analytics platform. The analytics feature is not intended for advertising attribution or demographic profiling. Infrastructure providers may independently process request logs under their own service terms.
+
+
+Story engagement is also measured at a coarse level: clicks on WhatsApp, Facebook, X and copy-link controls are counted by action type and browser-tab session. The content of a shared message is not collected. The newsroom audience panel displays aggregate share actions for the last 30 days.
