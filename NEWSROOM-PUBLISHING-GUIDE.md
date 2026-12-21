@@ -79,7 +79,7 @@ Political, Economic, Business, Investigation, International, Sports and Entertai
 ## Current limitations
 - The analytics dashboard currently measures editorial output only; visitor and readership analytics have not yet been connected.
 - Notifications currently appear inside the newsroom only; external email, SMS, WhatsApp and push delivery are not configured.
-- The public advertising and membership sections are informational placeholders; payment, ad serving and paid memberships are not active.
+- The advertising page accepts private advertiser enquiries, which are reviewed in the newsroom commercial pipeline. Enquiry submissions do not create confirmed bookings. Sponsored articles can be classified by editors and administrators and require a sponsor name plus a public disclosure. No online payment processing, automatic ad serving, Google AdSense integration or paid membership is active.
 - Official public contact details and formal registration details still need to be supplied before launch.
 
 
@@ -104,3 +104,14 @@ Session counts are approximate browser-tab sessions, not verified unique people.
 
 
 Story engagement is also measured at a coarse level: clicks on WhatsApp, Facebook, X and copy-link controls are counted by action type and browser-tab session. The content of a shared message is not collected. The newsroom audience panel displays aggregate share actions for the last 30 days.
+
+
+## Advertising enquiries and sponsored content
+
+The public advertising page submits campaign enquiries to `public.advertising_enquiries`. Public visitors can insert a consented enquiry but cannot read, update or delete enquiries. Only authenticated newsroom users with trusted `app_metadata.role` values of `admin` or `editor` can read and update the commercial pipeline. New submissions create in-app notifications for administrators and editors.
+
+Commercial statuses are `new`, `contacted`, `negotiating`, `accepted` and `declined`. Internal notes are private to authorised newsroom staff. A submitted enquiry is not a confirmed booking; agree scope, deliverables, price, schedule and payment terms separately.
+
+Articles default to `content_type = editorial`. Editors and administrators may classify content as `sponsored`, but a sponsor name and public disclosure are mandatory. The public article page displays a prominent sponsored-content disclosure. Reporters cannot change the content classification. Payment or sponsorship must never determine independent editorial conclusions, and paid promotion must not be presented as independent reporting.
+
+No payment processor, ad-serving network or AdSense account is connected. Advertising inventory is not sold automatically, and no third-party ads are displayed by this release.
