@@ -127,3 +127,10 @@ This is a manual bookkeeping status only. No payment gateway, mobile-money check
 ## Reader discovery updates (Phase 8)
 
 The homepage story finder searches published story headlines, summaries, article text and categories, with category filters and a live result count. Live database stories take precedence over duplicate fallback-feed entries. Sponsored stories carry a visible label on homepage cards and on article pages. Article recommendations prioritise stories from the same category and fall back to recent published stories when needed. The homepage navigation includes an accessible mobile menu.
+
+
+## Platform security and reliability review (Phase 10)
+
+A database security review confirmed that Row Level Security is enabled on all eight public-schema tables currently used by the platform: articles, categories, profiles, contributor applications, newsroom notifications, advertising enquiries, audience page views and audience engagement events. Existing staff authorization uses trusted Supabase `app_metadata` role claims; public access to private newsroom records remains restricted by the table policies. Two partial indexes were added for the nullable `reviewed_by` foreign-key columns on articles and contributor applications to support review-related lookups and foreign-key maintenance.
+
+The Supabase Security Advisor still reports that leaked-password protection is disabled. This is an Auth project setting that must be enabled in the Supabase Dashboard under Authentication settings / Password Security; it cannot be safely changed through ordinary SQL. Enable the option that checks new passwords against known compromised passwords, then rerun the Security Advisor. Until that is done, this finding remains open. Performance Advisor may also report existing RLS-policy optimization and unused-index notices; do not remove indexes or rewrite access policies without workload testing and a policy-by-policy review.
