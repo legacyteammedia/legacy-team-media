@@ -161,7 +161,7 @@ function clearEditor(){
 function editStory(id){
  const s=stories.find(x=>x.id===id);if(!s)return;
  $("articleId").value=s.id;$("storyTitle").value=s.title||"";$("storyCategory").value=s.category_id||"";$("storyAuthor").value=s.byline||s.profiles?.display_name||currentUser.email||"";
- $("storySummary").value=s.excerpt||"";$("storyBody").value=s.body||"";$("storySources").value=Array.isArray(s.sources)?s.sources.map(x=>(x.label||"Source")+" | "+(x.url||"")).join("\n"):"";$("storyAuthor").value=s.byline||s.profiles?.display_name||currentUser.email||"";$("imageCredit").value=s.image_credit||"";$("storyStatus").value=s.status||"draft";$("featured").checked=!!s.is_featured;$("publishAt").value=s.published_at?new Date(s.published_at).toISOString().slice(0,16):"";
+ $("storySummary").value=s.excerpt||"";$("storyBody").value=s.body||"";$("storySources").value=Array.isArray(s.sources)?s.sources.map(x=>(x.label||"Source")+" | "+(x.url||"")).join("\n"):"";$("imageCredit").value=s.image_credit||"";$("storyStatus").value=s.status||"draft";$("featured").checked=!!s.is_featured;$("publishAt").value=s.published_at?new Date(s.published_at).toISOString().slice(0,16):"";
  activeImageUrl=s.cover_image_url||null;if(activeImageUrl){$("imagePreview").src=activeImageUrl;$("imagePreview").classList.remove("hidden");}else $("imagePreview").classList.add("hidden");
  $("editorTitle").textContent="Edit story";$("deleteArticle").classList.toggle("hidden",currentRole!=="admin");setEditorPermissions();if(roleCanPublish())$("storyStatus").value=s.status||"draft";setTab("write");
 }
@@ -239,7 +239,7 @@ $("articleForm").addEventListener("submit",async e=>{
   if(id){delete payload.author_id;delete payload.slug;result=await supabase.from("articles").update(payload).eq("id",id).select("id").single();}
   else result=await supabase.from("articles").insert(payload).select("id").single();
   if(result.error)throw result.error;
-  message("editorMessage",status==="published"?"Story published successfully. It will appear on the public website after the live feed update is deployed.":"Story saved successfully in the newsroom database.","ok");
+  message("editorMessage",status==="published"?"Story published. It is now available in the public website feed.":"Story saved successfully in the newsroom database.","ok");
   await loadStories();clearEditor();setTab("stories");
  }catch(err){message("editorMessage",err.message||"Could not save story.","error");}
  finally{$("saveArticle").disabled=false;$("saveArticle").textContent="Save story";}
