@@ -27,6 +27,7 @@ jobs:
           SUPABASE_URL: https://mgmzfayowrhkytzledkg.supabase.co
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_eLD5aF234qYaF9XF-Andkw_lDQJJKhs
         run: python3 scripts/generate_sitemap.py
+      - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
           enablement: true
