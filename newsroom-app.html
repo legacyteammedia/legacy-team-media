@@ -266,9 +266,9 @@ async function loadAudienceAnalytics(){
   ]);
   const failure=summaryResult.error||dailyResult.error||pagesResult.error||refResult.error;
   if(failure)throw failure;
-  const daily=dailyResult.data||[],pages=pagesResult.data||[],referrers=refResult.data||[];
-  const totalViews=daily.reduce((sum,row)=>sum+Number(row.page_views||0),0);
-  const totalSessions=daily.reduce((sum,row)=>sum+Number(row.sessions||0),0);
+  const summary=summaryResult.data||{page_views:0,sessions:0,pages_visited:0},daily=dailyResult.data||[],pages=pagesResult.data||[],referrers=refResult.data||[];
+  const totalViews=Number(summary.page_views||0);
+  const totalSessions=Number(summary.sessions||0);
   const todayRow=daily.find(row=>String(row.visit_date).slice(0,10)===today);
   $("audienceViews").textContent=totalViews.toLocaleString();
   $("audienceSessions").textContent=totalSessions.toLocaleString();
