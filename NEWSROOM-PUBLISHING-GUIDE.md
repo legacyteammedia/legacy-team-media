@@ -26,8 +26,8 @@
 5. An editor or administrator publishes only after approval. Published articles are read from the database by the public homepage and article page.
 6. Correct errors transparently and update the article when facts change.
 
-## Scheduling note
-The newsroom can save a story with a future scheduled date. Automatic publication at the scheduled time has not yet been implemented. Until the scheduler is added and tested, an editor must return to the newsroom and publish the story manually when it is ready.
+## Automatic scheduling
+The newsroom now runs an automated publishing job every minute. Stories saved with status `scheduled` and a `published_at` time in the past are automatically changed to `published`; the public homepage and article feed can then display them. The scheduled time is entered in the newsroom using Ghana local time (UTC). Only editors and administrators can schedule stories. Check Supabase Cron job history for `legacy-media-auto-publish` if a scheduled story does not appear. The job should be monitored periodically.
 
 ## Categories
 Political, Economic, Business, Investigation, International, Sports and Entertainment. Additional categories can be introduced through the category-management workflow when available.
