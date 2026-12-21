@@ -37,7 +37,7 @@ def main():
                 identifier = story.get("slug") or story.get("id")
                 if not identifier:
                     continue
-                loc = BASE + "article.html?slug=" + urllib.parse.quote(str(identifier), safe="")
+                loc = BASE + ("article.html?slug=" + urllib.parse.quote(str(story["slug"]), safe="") if story.get("slug") else "article.html?id=" + urllib.parse.quote(str(story["id"]), safe=""))
                 if loc in existing:
                     continue
                 node = ET.SubElement(root, f"{{{NS}}}url")
