@@ -140,10 +140,32 @@ const supabase=createClient("https://mgmzfayowrhkytzledkg.supabase.co","sb_publi
 let stories=[];let active="All";const savedKey="legacy_saved_stories_v1";const grid=document.getElementById("storyGrid");
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function readSaved(){try{const value=JSON.parse(localStorage.getItem(savedKey)||"[]");return Array.isArray(value)?value.filter(x=>typeof x==="string"):[]}catch(_){return[];}}
-function toggleSaved(id){const saved=readSaved();const next=saved.includes(String(id))?saved.filter(x=>x!==String(id)):[...saved,String(id)];try{localStorage.setItem(savedKey,JSON.stringify(next));}catch(_){document.getElementById("searchStatus").textContent="Your browser could not save this story. Check your device storage settings.";return;}render();}
+let readerUser=null,cloudSavedIds=new Set(),savedSyncReady=false;
+async function loadCloudSaves(){
+ const {data:sessionData}=await supabase.auth.getSession();readerUser=sessionData.session?.user||null;
+ if(!readerUser){cloudSavedIds=new Set();savedSyncReady=true;return;}
+ const {data,error}=await supabase.from("article_saves").select("article_id").eq("user_id",readerUser.id);
+ if(error){document.getElementById("searchStatus").textContent="Saved stories could not be synced. Your existing browser saves remain available.";cloudSavedIds=new Set();savedSyncReady=false;return;}
+ cloudSavedIds=new Set((data||[]).map(x=>String(x.article_id)));savedSyncReady=true;
+}
+function savedKeys(){return readerUser?[...stories.filter(s=>cloudSavedIds.has(String(s.id))).map(s=>String(s.slug||s.id))]:readSaved();}
+async function toggleSaved(id){
+ const story=stories.find(s=>String(s.slug||s.id)===String(id)||String(s.id)===String(id));
+ if(readerUser&&story){
+  if(!savedSyncReady){document.getElementById("searchStatus").textContent="Please wait while your saved stories finish syncing.";return;}
+  const articleId=String(story.id),wasSaved=cloudSavedIds.has(articleId);
+  const result=wasSaved?await supabase.from("article_saves").delete().eq("user_id",readerUser.id).eq("article_id",articleId):await supabase.from("article_saves").insert({user_id:readerUser.id,article_id:articleId});
+  if(result.error){document.getElementById("searchStatus").textContent="Could not update your saved story. Please try again.";return;}
+  if(wasSaved)cloudSavedIds.delete(articleId);else cloudSavedIds.add(articleId);
+ }else{
+  const saved=readSaved(),next=saved.includes(String(id))?saved.filter(x=>x!==String(id)):[...saved,String(id)];
+  try{localStorage.setItem(savedKey,JSON.stringify(next));}catch(_){document.getElementById("searchStatus").textContent="Your browser could not save this story. Check your device storage settings.";return;}
+ }
+ render();
+}
 function render(){
  const q=document.getElementById("search").value.trim().toLowerCase();
- const saved=readSaved();const items=stories.filter(s=>s.published===true&&(active==="All"||(active==="Saved"?saved.includes(String(s.slug||s.id)):active==="Following"?readerCategories.some(c=>readerFollowedCategoryIds.includes(c.id)&&c.name===s.category):s.category===active))&&(s.title+" "+s.summary+" "+(Array.isArray(s.body)?s.body.join(" "):s.body||"")+" "+s.category).toLowerCase().includes(q));
+ const saved=savedKeys();const items=stories.filter(s=>s.published===true&&(active==="All"||(active==="Saved"?saved.includes(String(s.slug||s.id)):active==="Following"?readerCategories.some(c=>readerFollowedCategoryIds.includes(c.id)&&c.name===s.category):s.category===active))&&(s.title+" "+s.summary+" "+(Array.isArray(s.body)?s.body.join(" "):s.body||"")+" "+s.category).toLowerCase().includes(q));
  const status=document.getElementById("searchStatus");
  status.textContent=items.length+" stor"+(items.length===1?"y":"ies")+" found"+(active!=="All"?" in "+(active==="Saved"?"your saved stories":active):"")+(q?' for “'+document.getElementById("search").value.trim()+'”':"")+".";
  const lead=document.getElementById("leadStory"),top=document.getElementById("topStories");
@@ -229,6 +251,8 @@ async function loadFeed(){
  render();
 }
 loadFeed();
+loadCloudSaves().then(()=>render());
+supabase.auth.onAuthStateChange((_event,session)=>{readerUser=session?.user||null;loadCloudSaves().then(()=>render());});
 </script>
 <script type="module" src="audience-analytics.js"></script>
 </body></html>
