@@ -56,11 +56,13 @@ function updateCommunityAuth(){
 }
 async function refreshCommunity(){
  if(!currentArticleId)return;
- const [likes,comments]=await Promise.all([
-  supabase.from('article_likes').select(currentMember?'user_id':'article_id').eq('article_id',currentArticleId),
+ const [likes,viewerLike,comments]=await Promise.all([
+  supabase.from('article_likes').select('article_id',{count:'exact',head:true}).eq('article_id',currentArticleId),
+  currentMember?supabase.from('article_likes').select('user_id').eq('article_id',currentArticleId).eq('user_id',currentMember.id).maybeSingle():Promise.resolve({data:null,error:null}),
   supabase.from('article_comments').select(currentMember?'id,author_name,body,status,created_at,user_id':'id,author_name,body,status,created_at').eq('article_id',currentArticleId).order('created_at',{ascending:false}).limit(80)
  ]);
- if(!likes.error){const rows=likes.data||[];document.getElementById('likeCount').textContent=rows.length+' '+(rows.length===1?'like':'likes');const liked=!!currentMember&&rows.some(x=>x.user_id===currentMember.id);document.getElementById('likeStory').classList.toggle('liked',liked);document.getElementById('likeStory').innerHTML=(liked?'♥':'♡')+' <span id="likeLabel">'+(liked?'Liked':'Like')+'</span>';}
+ if(!likes.error){const total=likes.count||0;document.getElementById('likeCount').textContent=total+' '+(total===1?'like':'likes');}
+ if(!viewerLike.error){const liked=!!viewerLike.data;document.getElementById('likeStory').classList.toggle('liked',liked);document.getElementById('likeStory').innerHTML=(liked?'♥':'♡')+' <span id="likeLabel">'+(liked?'Liked':'Like')+'</span>';}
  if(!comments.error){const rows=comments.data||[],visible=rows.filter(x=>x.status==='approved'||(currentMember&&x.user_id===currentMember.id));document.getElementById('commentCount').textContent=visible.filter(x=>x.status==='approved').length+' comments';const root=document.getElementById('communityComments');root.innerHTML=visible.length?visible.map(x=>'<article class="community-comment"><strong>'+escapeCommunity(x.author_name)+'</strong>'+(x.status==='pending'?'<span class="pending-tag">Awaiting review</span>':'')+'<time>'+new Date(x.created_at).toLocaleString()+'</time><p>'+escapeCommunity(x.body)+'</p></article>').join(''):'<p class="community-empty">Be the first to join the conversation. Approved comments will appear here.</p>';}
  document.getElementById('communityCount').textContent='A respectful space for informed discussion';
 }
