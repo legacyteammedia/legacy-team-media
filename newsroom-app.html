@@ -48,14 +48,25 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(el
 @media(max-width:560px){.side{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.login{padding:24px}.stat strong{font-size:26px}.top{padding-left:4%;padding-right:4%}}
 
 .brand-logo{display:block;width:min(350px,42vw);height:auto;max-height:72px;object-fit:contain;background:#fff;border-radius:9px;padding:5px 9px}.brand{gap:0}@media(max-width:560px){.brand-logo{width:min(240px,55vw);max-height:60px}}
+
+/* Keyboard access, responsive controls and reduced-motion support */
+html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #e0a800!important;outline-offset:3px!important}
+:where(button,a,summary){touch-action:manipulation}
+img,video,iframe{max-width:100%}
+main[id],section[id],article[id]{scroll-margin-top:92px}
+.skip-link{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-160%);padding:12px 16px;border-radius:8px;background:#061b50;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 16px #0004}
+.skip-link:focus{transform:translateY(0);outline:3px solid #e0b900;outline-offset:3px}
+@media(max-width:700px){input,select,textarea{font-size:16px!important}main{max-width:100%;margin:18px 12px;padding:22px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
-<body>
+<body><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="top">
 <a class="brand" href="index.html" aria-label="Legacy Media Group newsroom"><img class="brand-logo" src="assets/legacy-media-group-logo.svg" alt="Legacy Media Group — Truth, Impact, Legacy"></a>
 <a class="back" href="index.html">View public website ↗</a>
 </header>
-<main class="wrap">
+<main id="main-content" class="wrap">
 <section id="loginView" class="login">
 <div class="eyebrow">Secure newsroom access</div>
 <h1>Welcome back.</h1>
