@@ -24,7 +24,19 @@
 }
 @media(min-width:801px){body{padding-bottom:0}}
 </style>
-<style>.global-top-actions{position:fixed;top:10px;right:12px;z-index:120;display:flex;gap:8px;align-items:center}.global-action{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#eaf1ff;color:#082b72;border:1px solid #d7e4fa;text-decoration:none;font:900 22px Arial;cursor:pointer}.global-plus{background:#0756c9;color:#fff;font-size:25px}.global-menu{position:absolute;right:0;top:46px;width:205px;background:#fff;border:1px solid #dce4ef;border-radius:13px;box-shadow:0 12px 32px #07172e26;padding:7px}.global-menu a{display:block;padding:11px;border-radius:8px;text-decoration:none;color:#172033;font-size:13px;font-weight:800}.global-menu a:hover{background:#edf3ff;color:#0756c9}</style>  <link rel="canonical" href="https://legacyteammedia.github.io/legacy-team-media/advertising.html">
+<style>.global-top-actions{position:fixed;top:10px;right:12px;z-index:120;display:flex;gap:8px;align-items:center}.global-action{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#eaf1ff;color:#082b72;border:1px solid #d7e4fa;text-decoration:none;font:900 22px Arial;cursor:pointer}.global-plus{background:#0756c9;color:#fff;font-size:25px}.global-menu{position:absolute;right:0;top:46px;width:205px;background:#fff;border:1px solid #dce4ef;border-radius:13px;box-shadow:0 12px 32px #07172e26;padding:7px}.global-menu a{display:block;padding:11px;border-radius:8px;text-decoration:none;color:#172033;font-size:13px;font-weight:800}.global-menu a:hover{background:#edf3ff;color:#0756c9}
+/* Accessibility and small-screen usability */
+html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #e0a800!important;outline-offset:3px!important}
+:where(button,a,summary){touch-action:manipulation}
+button,summary{cursor:pointer}
+img,video,iframe{max-width:100%}
+main[id],section[id],article[id]{scroll-margin-top:96px}
+.skip-link{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-160%);padding:12px 16px;border-radius:8px;background:#061b50;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 16px #0004}
+.skip-link:focus{transform:translateY(0);outline:3px solid #e0b900;outline-offset:3px}
+@media(max-width:800px){input,select,textarea{font-size:16px!important}.mobile-bottom-nav a{min-height:64px}.mobile-bottom-nav a:focus-visible{outline-offset:-2px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>  <link rel="canonical" href="https://legacyteammedia.github.io/legacy-team-media/advertising.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Legacy Media Group">
   <meta property="og:title" content="Advertise With Legacy Media Group">
@@ -36,9 +48,9 @@
   <meta name="twitter:description" content="Reach readers and viewers through sponsored articles, promotional videos and business advertising with Legacy Media Group.">
   <meta name="twitter:image" content="https://legacyteammedia.github.io/legacy-team-media/assets/legacy-media-group-logo.svg">
 </head>
-<body><div class="global-top-actions" aria-label="Quick actions"><a class="global-action" href="notifications.html" aria-label="Notifications" title="Notifications">🔔</a><details><summary class="global-action global-plus" aria-label="Create content" title="Create content">＋</summary><div class="global-menu"><a href="newsroom-app.html?compose=post">Create a news post</a><a href="newsroom-app.html?compose=video">Publish a video</a></div></details><a class="global-action" href="index.html#latest" aria-label="Search" title="Search">⌕</a></div>
+<body><a class="skip-link" href="#main-content">Skip to main content</a><div class="global-top-actions" aria-label="Quick actions"><a class="global-action" href="notifications.html" aria-label="Notifications" title="Notifications">🔔</a><details><summary class="global-action global-plus" aria-label="Create content" title="Create content">＋</summary><div class="global-menu"><a href="newsroom-app.html?compose=post">Create a news post</a><a href="newsroom-app.html?compose=video">Publish a video</a></div></details><a class="global-action" href="index.html#latest" aria-label="Search" title="Search">⌕</a></div>
 <header class="top"><a class="brand" href="index.html">LEGACY MEDIA<small>TRUTH • IMPACT • LEGACY</small></a><a href="index.html">← Back to homepage</a></header>
-<main>
+<main id="main-content">
 <section class="hero"><div class="wrap"><div class="eyebrow">Your trusted news and media partner in Ghana</div><h1>Advertising<br><span>Rate Card</span></h1><p>Promote your business, product, service or event through Legacy Media's digital news and media platform. Introductory rates are available for a limited launch period.</p><span class="intro">INTRODUCTORY PACKAGES · PRICES IN GH₵</span></div></section>
 <section class="section wrap"><h2>Advertising packages</h2><p class="muted">Choose a one-time promotion or a regular monthly presence.</p>
 <div class="table-wrap"><table class="rates"><thead><tr><th>Service</th><th>What you get</th><th>Introductory price</th></tr></thead><tbody>
