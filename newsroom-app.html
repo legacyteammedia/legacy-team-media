@@ -120,6 +120,7 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(el
 <div class="maincol">
 <section id="storiesTab" class="panel">
 <div class="toolbar"><div><h2 style="margin:0">News articles</h2><div class="small">Review drafts, manage publication and edit reports.</div></div><button class="btn" id="newStory">＋ New story</button></div>
+<div id="storiesMessage" class="notice hidden" role="status"></div>
 <div class="toolbar"><input id="filterSearch" type="search" placeholder="Search headlines…" aria-label="Search headlines"><select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option value="draft">Draft</option><option value="in_review">In review</option><option value="needs_revision">Needs revision</option><option value="published">Published</option><option value="scheduled">Scheduled</option><option value="archived">Archived</option></select></div>
 <div id="storyTable" class="tablewrap"><div class="empty">Loading stories…</div></div>
 </section>
@@ -639,8 +640,8 @@ $("articleForm").addEventListener("submit",async e=>{
   if(id){delete payload.author_id;delete payload.slug;result=await supabase.from("articles").update(payload).eq("id",id).select("id").single();}
   else result=await supabase.from("articles").insert(payload).select("id").single();
   if(result.error)throw result.error;
-  message("editorMessage",status==="published"?"Story published and available on the public website.":status==="scheduled"?"Story approved and scheduled for automatic publication.":status==="in_review"?"Story submitted to the editors for review.":status==="needs_revision"?"Story returned to the reporter with correction notes.":"Story saved successfully in the newsroom database.","ok");
-  await loadStories();clearEditor();setTab("stories");
+  const successText=status==="published"?"Story published successfully.":status==="scheduled"?"Story approved and scheduled for automatic publication.":status==="in_review"?"Story submitted to the editors for review.":status==="needs_revision"?"Story returned to the reporter with correction notes.":"Story saved successfully in the newsroom database.";
+  await loadStories();clearEditor();setTab("stories");message("storiesMessage",successText,"ok");
  }catch(err){message("editorMessage",err.message||"Could not save story.","error");}
  finally{$("saveArticle").disabled=false;$("saveArticle").textContent="Save story";}
 });
