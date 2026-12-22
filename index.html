@@ -196,12 +196,24 @@ document.getElementById("search").addEventListener("input",render);document.getE
 
 let readerCategories=[],readerFollowedCategoryIds=[];
 async function loadReaderPreferences(){
- const [{data:sessionData},{data:categories}]=await Promise.all([supabase.auth.getSession(),supabase.from("categories").select("id,name").order("name")]);
- readerCategories=categories||[];
- const user=sessionData.session?.user;
- if(!user)return;
- const {data}=await supabase.from("reader_preferences").select("followed_category_ids").eq("user_id",user.id).maybeSingle();
- readerFollowedCategoryIds=Array.isArray(data?.followed_category_ids)?data.followed_category_ids:[];
+ try{
+  const [{data:sessionData,error:sessionError},{data:categories,error:categoryError}]=await Promise.all([supabase.auth.getSession(),supabase.from("categories").select("id,name").order("name")]);
+  if(sessionError)throw sessionError;
+  if(categoryError)throw categoryError;
+  readerCategories=categories||[];
+  const user=sessionData.session?.user;
+  if(user){
+   const {data,error}=await supabase.from("reader_preferences").select("followed_category_ids").eq("user_id",user.id).maybeSingle();
+   if(error)throw error;
+   readerFollowedCategoryIds=Array.isArray(data?.followed_category_ids)?data.followed_category_ids:[];
+  }else{
+   readerFollowedCategoryIds=[];
+  }
+ }catch(error){
+  readerFollowedCategoryIds=[];
+  console.warn("Reader preferences could not be loaded:",error);
+ }
+ render();
 }
 loadReaderPreferences();
 async function loadFeed(){
