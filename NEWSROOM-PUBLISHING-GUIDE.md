@@ -158,3 +158,21 @@ The final live database inventory currently contains seven categories but no art
 The Supabase Security Advisor continues to flag **Leaked Password Protection Disabled**. This is still an outstanding Auth dashboard setting; a password-change or password-strength setting is not sufficient. Enable the compromised-password check in Supabase Auth password security settings and rerun the Security Advisor. The remaining Performance Advisor notices include multiple permissive policies that preserve distinct public, reporter and editor permissions, plus indexes that have not yet been exercised by production traffic. Do not remove those indexes or merge those policies without evidence and a separate security review.
 
 Payments remain manual records only; no payment processor is connected. Unique per-story social preview metadata is still generated in the browser, so some social crawlers may not show the correct story-specific preview. The website deployment workflow validates scripts and publishes the static site, but a real signed-in browser test of every newsroom role and mobile device remains a launch-day operational check.
+
+
+## Phase 13 — Reader community and social-style engagement
+
+The public article experience now includes a member community area inspired by familiar social platforms while preserving Legacy Media Group's editorial authority.
+
+- Readers can create free accounts or sign in using Supabase Auth.
+- Members can like published articles. A member can add or remove their own like; the database prevents duplicate likes per member and article.
+- Members can submit comments of up to 1,200 characters. New comments are saved as `pending` and are not publicly visible until approved.
+- Public visitors can read approved comments and see like totals. Public access does not expose member account IDs or comment moderation metadata.
+- Administrators and editors have a Community moderation tab in the newsroom. They can review pending comments, approve, reject or delete them.
+- Reporter and public member accounts cannot moderate comments or publish articles.
+- Reader display names and comment text are shown to staff for moderation. Do not include private or sensitive information in comments.
+- Account sign-up may require email confirmation depending on the Supabase Auth email configuration. Password guidance in the public form is at least 12 characters.
+- RLS is enabled on `article_likes` and `article_comments`. Likes and comments are linked to published articles; comments are restricted to approved public reads and owner/staff review.
+- The homepage feed cards now use a social-style post layout and invite readers to open stories and join the discussion.
+
+**Operational note:** The live comment flow requires a real published article and a member account. Test sign-up, email confirmation, like/unlike, comment submission, and staff moderation in the browser before promoting the community features. No public member-created news posts, profile-following system, direct messages, or video reels are enabled in this first community release.
