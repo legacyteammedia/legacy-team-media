@@ -52,7 +52,7 @@ function communityMessage(id,msg,isError=false){const el=document.getElementById
 function updateCommunityAuth(){
  const auth=document.getElementById('communityAuth'),signed=document.getElementById('communitySigned'),compose=document.getElementById('commentCompose');
  auth.classList.toggle('hidden',!!currentMember);signed.classList.toggle('hidden',!currentMember);compose.hidden=!currentMember;
- if(currentMember){const name=currentMember.user_metadata?.display_name||currentMember.email?.split('@')[0]||'Member';document.getElementById('memberWelcome').textContent='Signed in as '+name+'. You can now like and comment.';}
+ if(currentMember){const name=currentMember.user_metadata?.display_name||currentMember.email?.split('@')[0]||'Member';document.getElementById('memberWelcome').textContent='Signed in as '+name+'. You can now like, follow stories and journalists, and comment.';}
 }
 async function refreshCommunity(){
  if(!currentArticleId)return;
