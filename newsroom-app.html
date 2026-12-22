@@ -164,11 +164,17 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(el
 </section>
 
 <section id="accountTab" class="panel hidden">
-<h2>My account</h2>
-<p class="muted">Your newsroom identity and access level.</p>
+<h2>My newsroom profile</h2>
+<p class="muted">Set how your name and short introduction appear in your personal newsroom account. Your editorial permissions remain controlled by the organisation.</p>
 <div class="field"><label>Email</label><input id="accountEmail" readonly></div>
 <div class="field"><label>Role</label><input id="accountRole" readonly></div>
-<div class="notice">Access permissions are controlled by the organisation administrator. Editors can review and publish stories; reporters can submit drafts for review.</div>
+<form id="accountProfileForm">
+<div class="field"><label for="profileDisplayName">Display name</label><input id="profileDisplayName" maxlength="80" placeholder="Name shown on your newsroom profile"></div>
+<div class="field"><label for="profileBio">Short bio</label><textarea id="profileBio" maxlength="240" rows="3" placeholder="A short professional introduction (up to 240 characters)"></textarea></div>
+<div id="profileMessage" class="notice hidden" role="status"></div>
+<div class="actions"><button class="btn" id="saveProfileButton" type="submit">Save profile</button></div>
+</form>
+<div class="notice">Your role and publishing permissions cannot be changed here. Only an organisation administrator can manage newsroom access.</div>
 </section>
 
 <section id="teamTab" class="panel hidden">
@@ -482,6 +488,18 @@ $("inviteTeamForm").addEventListener("submit",async e=>{
  finally{$("inviteTeamButton").disabled=false;$("inviteTeamButton").textContent="Invite contributor";}
 });
 $("refreshTeam").addEventListener("click",loadTeam);
+$("accountProfileForm").addEventListener("submit",async e=>{
+ e.preventDefault();hideMessage("profileMessage");
+ const display_name=$("profileDisplayName").value.trim();
+ const bio=$("profileBio").value.trim();
+ $("saveProfileButton").disabled=true;$("saveProfileButton").textContent="Saving…";
+ const {data,error}=await supabase.auth.updateUser({data:{display_name,bio}});
+ $("saveProfileButton").disabled=false;$("saveProfileButton").textContent="Save profile";
+ if(error){message("profileMessage","Could not save profile: "+error.message,"error");return;}
+ currentUser=data.user||currentUser;
+ message("profileMessage","Your newsroom profile has been saved.","ok");
+});
+
 
 async function loadApplications(){
  if(!["admin","editor"].includes(currentRole))return;
@@ -528,7 +546,7 @@ async function refreshSessionUser(){
  if(!currentUser){show("loginView");return;}
  $("identity").textContent=(currentUser.email||"")+(currentRole?" · "+currentRole:"");
  $("sideUser").textContent=(currentUser.email||"")+" · "+(currentRole||"pending role");
- $("accountEmail").value=currentUser.email||"";$("accountRole").value=currentRole||"Not assigned";
+ $("accountEmail").value=currentUser.email||"";$("accountRole").value=currentRole||"Not assigned";$("profileDisplayName").value=currentUser.user_metadata?.display_name||"";$("profileBio").value=currentUser.user_metadata?.bio||"";
  if(currentRole==="admin"||currentRole==="editor"||currentRole==="reporter"){
   show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");$("applicationsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("analyticsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("auditNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("communityNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("commercialNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("revenueNav").classList.toggle("hidden",currentRole!=="admin");startNotificationUpdates();await loadCategories();await loadStories();await loadNotifications();setTab("stories");
  }else if((currentUser.email||"").toLowerCase()==="legacyprintsgh52@gmail.com"){
