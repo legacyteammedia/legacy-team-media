@@ -84,7 +84,7 @@ function getVideoEmbed(raw){try{const u=new URL(raw);if(u.protocol!=='https:')re
 function renderStory(story){
  if(!story){title.textContent='Story not found';summary.textContent='This report may not have been published or may no longer be available.';hero.hidden=true;return;}
  document.title=story.title+' | Legacy Media Group';title.textContent=story.title;summary.textContent=story.summary||'';meta.textContent='LEGACY MEDIA GROUP · '+(story.category||'NEWS')+' · '+(story.date||'');const disclosure=document.getElementById('sponsoredDisclosure');if(story.contentType==='sponsored'){disclosure.hidden=false;disclosure.textContent='SPONSORED CONTENT · Sponsored by '+story.sponsorName+'. '+story.sponsorDisclosure;}else{disclosure.hidden=true;disclosure.textContent='';}updateStoryMetadata(story);
- if(story.id)initCommunity(story.id);
+ if(story.id&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(story.id))initCommunity(story.id);
  if(story.image&&typeof story.image==='string'&&/^https:\/\//i.test(story.image)){const photo=document.createElement('img');photo.src=story.image;photo.alt=story.title||'Story photograph';photo.loading='eager';photo.decoding='async';photo.onerror=()=>{hero.textContent='Photograph unavailable';};hero.textContent='';hero.appendChild(photo);}
  if(story.imageCredit)addText('p','Image credit: '+story.imageCredit,hero.parentElement);
  const embed=story.videoUrl?getVideoEmbed(story.videoUrl):null;
