@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Legacy Media – News & TV",
+  "short_name": "Legacy Media",
+  "description": "Independent news, reporting and videos from Ghana, Africa and the world.",
+  "lang": "en",
+  "start_url": "./index.html?source=installed-app",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#061b50",
+  "categories": ["news", "magazines"],
+  "icons": [
+    {"src": "assets/legacy-media-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Latest news", "short_name": "News", "url": "./index.html#latest", "icons": [{"src": "assets/legacy-media-app-icon.svg", "sizes": "any", "type": "image/svg+xml"}]},
+    {"name": "Legacy videos", "short_name": "Videos", "url": "./videos.html", "icons": [{"src": "assets/legacy-media-app-icon.svg", "sizes": "any", "type": "image/svg+xml"}]}
+  ]
+}
