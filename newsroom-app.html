@@ -47,11 +47,12 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(el
 @media(max-width:800px){.wrap{width:94%;margin-top:20px}.layout{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:5px}.side button{width:100%;white-space:normal;text-align:left}.side .user{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.apphead{padding:19px}}
 @media(max-width:560px){.side{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:17px}.login{padding:24px}.stat strong{font-size:26px}.top{padding-left:4%;padding-right:4%}}
 
+.brand-logo{display:block;width:min(350px,42vw);height:auto;max-height:72px;object-fit:contain;background:#fff;border-radius:9px;padding:5px 9px}.brand{gap:0}@media(max-width:560px){.brand-logo{width:min(240px,55vw);max-height:60px}}
 </style>
 </head>
 <body>
 <header class="top">
-<a class="brand" href="index.html"><span class="mark">L</span><span>LEGACY MEDIA GROUP<small>EDITORIAL WORKSPACE</small></span></a>
+<a class="brand" href="index.html" aria-label="Legacy Media Group newsroom"><img class="brand-logo" src="assets/legacy-media-group-logo.svg" alt="Legacy Media Group — Truth, Impact, Legacy"></a>
 <a class="back" href="index.html">View public website ↗</a>
 </header>
 <main class="wrap">
