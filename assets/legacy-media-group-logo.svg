@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 460" role="img" aria-labelledby="title desc">
+<title id="title">Legacy Media Group</title><desc id="desc">Legacy Media Group logo with globe and the words Truth, Impact, Legacy and Informing Today. Building Tomorrow.</desc>
+<defs>
+ <linearGradient id="earth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#13b8e8"/><stop offset="1" stop-color="#0755ad"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc629"/><stop offset="1" stop-color="#e6a400"/></linearGradient>
+ <clipPath id="globe"><circle cx="145" cy="132" r="83"/></clipPath>
+</defs>
+<circle cx="145" cy="132" r="90" fill="#10105c"/>
+<circle cx="145" cy="132" r="83" fill="url(#earth)"/>
+<g clip-path="url(#globe)" fill="#40bd5b">
+ <path d="M72 77l24-17 25 5 7 16-17 14-4 20-17 10-4 25-17 12-10-24-13-15 8-26z"/>
+ <path d="M145 152l23 8 15 24-7 29-14 29-15 20-12-24-5-28-13-19 4-23z"/>
+ <path d="M192 65l30 7 17 19-12 14-25-3-13-15z"/>
+</g>
+<path d="M83 32C24 70 5 157 43 223c10 18 23 32 41 44C12 247-16 161 19 91 42 44 85 13 139 6c-22 4-40 12-56 26z" fill="url(#gold)"/>
+<path d="M15 77h124v136H15z" fill="#fff" stroke="#10105c" stroke-width="8"/>
+<text x="47" y="208" font-family="Arial,Helvetica,sans-serif" font-size="165" font-weight="900" fill="#fff" stroke="#050505" stroke-width="7" paint-order="stroke">M</text>
+<path d="M235 84h154l-31 39H278l-31 30h108v42H248c-45 0-71-24-71-56 0-31 25-55 58-55z" fill="url(#gold)"/>
+<path d="M245 158h105v37H245z" fill="url(#gold)"/>
+<path d="M410 78v137" stroke="#e9ac09" stroke-width="5"/>
+<text x="430" y="132" font-family="Arial,Helvetica,sans-serif" font-size="78" font-weight="900" letter-spacing="2" fill="#11105c">LEGACY</text>
+<text x="430" y="191" font-family="Arial,Helvetica,sans-serif" font-size="48" font-weight="900" letter-spacing="1" fill="#efb20a">MEDIA GROUP</text>
+<rect x="430" y="204" width="500" height="39" rx="19" fill="#11105c" stroke="#efb20a" stroke-width="5"/>
+<text x="680" y="232" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="900" fill="#fff">TRUTH · IMPACT · LEGACY</text>
+<path d="M0 300H175M930 300H1100" stroke="#efb20a" stroke-width="4"/>
+<text x="550" y="310" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="29" font-style="italic" font-weight="900" letter-spacing="1" fill="#11105c">INFORMING TODAY · BUILDING TOMORROW</text>
+</svg>
