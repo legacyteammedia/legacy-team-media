@@ -121,7 +121,19 @@ footer{background:linear-gradient(115deg,#061b50,#092b70);border-top:5px solid #
 
 /* Reader account and category preferences */
 .reader-account{background:#f3f6fb;border-bottom:1px solid #dce5f1;padding:22px 0}.reader-account-card{background:#fff;border:1px solid #dfe6f0;border-radius:14px;padding:18px 20px;box-shadow:0 8px 24px #1023440a}.reader-account-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.reader-account h2{font-size:19px;margin:0}.reader-account p{font-size:13px;color:#667085;margin:5px 0 12px}.reader-auth-fields{display:flex;gap:8px;flex-wrap:wrap}.reader-auth-fields input{min-width:190px;flex:1;padding:11px 12px;border:1px solid #d7dfeb;border-radius:8px;font:inherit;font-size:13px}.reader-account button{border:0;border-radius:8px;background:#145de0;color:#fff;padding:10px 14px;font-weight:800;cursor:pointer}.reader-account button.secondary{background:#edf3ff;color:#1048a7}.reader-account button:disabled{opacity:.55;cursor:wait}.reader-categories{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.reader-category{display:flex;align-items:center;gap:7px;border:1px solid #dce4ef;border-radius:30px;padding:7px 11px;font-size:12px;font-weight:700}.reader-category input{accent-color:#145de0}.reader-status{font-size:12px!important;color:#145de0!important;margin:9px 0 0!important}
-.share-story{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;padding:8px 4px}.share-story:focus-visible,.save-story:focus-visible{outline:3px solid #d4af37;outline-offset:3px;border-radius:4px}</style>
+.share-story{border:0;background:transparent;color:var(--blue);font:inherit;font-weight:800;cursor:pointer;padding:8px 4px}.share-story:focus-visible,.save-story:focus-visible{outline:3px solid #d4af37;outline-offset:3px;border-radius:4px}
+/* Mobile app-style bottom navigation */
+.mobile-bottom-nav{display:none}
+@media(max-width:800px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .mobile-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dce4ef;box-shadow:0 -6px 22px rgba(7,23,46,.12)}
+ .mobile-bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 1px;color:#667085;text-decoration:none;font:700 10px/1.2 Arial,Helvetica,sans-serif;white-space:nowrap}
+ .mobile-bottom-nav .nav-icon{font:normal 23px/1.15 Arial,Helvetica,sans-serif}
+ .mobile-bottom-nav a.current{color:#0846aa}
+ .mobile-bottom-nav a.current .nav-icon{color:#0846aa}
+}
+@media(min-width:801px){body{padding-bottom:0}}
+</style>
 </head>
 <body>
 <div class="masthead"><div class="wrap masthead-inner"><a class="brand" href="index.html" aria-label="Legacy Media Group home"><img class="brand-logo" src="assets/legacy-media-group-logo.svg" alt="Legacy Media Group — Truth, Impact, Legacy"></a><div class="masthead-right"><div class="social-links"><strong>Follow us:</strong><span class="social-dot youtube">▶</span><span class="social-dot facebook">f</span><span class="social-dot tiktok">♪</span><span class="social-dot xbrand">𝕏</span><span class="social-dot whatsapp">◉</span></div><form class="mast-search" id="mastSearch"><input id="mastSearchInput" type="search" placeholder="Search..." aria-label="Search news"><button type="submit" aria-label="Search">⌕</button></form><div class="mast-date" id="mastDate">Ghana · Latest updates</div></div><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open navigation">Menu ☰</button></div></div><header class="main-nav"><div class="wrap nav"><a class="home-icon" href="index.html" aria-label="Home">⌂</a><nav id="siteNav"><a class="active" href="index.html">Home</a><a href="#latest">News</a><a href="#categories">Business</a><a href="#categories">Politics</a><a href="#categories">Sports</a><a href="#categories">Entertainment</a><a href="about.html">About Us</a><a href="#contact">Contact</a></nav></div></header>
@@ -255,4 +267,14 @@ loadCloudSaves().then(()=>render());
 supabase.auth.onAuthStateChange((_event,session)=>{readerUser=session?.user||null;loadCloudSaves().then(()=>render());});
 </script>
 <script type="module" src="audience-analytics.js"></script>
+<nav class="mobile-bottom-nav" aria-label="Main navigation">
+<a href="index.html" data-nav="home"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></a>
+<a href="index.html#latest" data-nav="news"><span class="nav-icon" aria-hidden="true">▤</span><span>News</span></a>
+<a href="index.html#latest" data-nav="videos"><span class="nav-icon" aria-hidden="true">▷</span><span>Videos</span></a>
+<a href="advertising.html" data-nav="adverts"><span class="nav-icon" aria-hidden="true">▣</span><span>Adverts</span></a>
+<a href="account.html" data-nav="account"><span class="nav-icon" aria-hidden="true">◎</span><span>Account</span></a>
+</nav>
+<script>
+(()=>{const path=location.pathname.split('/').pop()||'index.html';const hash=location.hash;let active='home';if(path==='account.html')active='account';else if(path==='advertising.html')active='adverts';else if(path==='article.html')active='news';else if(hash==='#latest'||hash==='#categories')active='news';const item=document.querySelector('.mobile-bottom-nav [data-nav="'+active+'"]');if(item){item.classList.add('current');item.setAttribute('aria-current','page');}})();
+</script>
 </body></html>
