@@ -279,7 +279,21 @@ function dateLabel(value){if(!value)return "—";const d=new Date(value);return 
 function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function statusPill(s){return '<span class="status '+safeText(s)+'">'+safeText(s)+'</span>';}
 function roleCanPublish(){return currentRole==="admin"||currentRole==="editor";}
-function setTab(tab){["stories","write","account","team","applications","commercial","revenue","analytics","audit","community","notifications"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);const nav=document.querySelector('[data-tab="'+t+'"]');if(nav)nav.classList.toggle("active",t===tab);});if(tab==="team"&&currentRole==="admin")loadTeam();if(tab==="revenue"&&currentRole==="admin")loadRevenueDashboard();if(tab==="commercial"&&(currentRole==="admin"||currentRole==="editor"))loadCommercialEnquiries();if(tab==="applications"&&(currentRole==="admin"||currentRole==="editor"))loadApplications();if(tab==="analytics"&&(currentRole==="admin"||currentRole==="editor")){loadAnalytics();loadAudienceAnalytics();}if(tab==="audit"&&(currentRole==="admin"||currentRole==="editor"))loadAuditLog();if(tab==="community"&&roleCanPublish())loadCommunityComments();if(tab==="notifications")loadNotifications();}
+function setTab(tab){
+ const common=["stories","write","account","notifications"];
+ const staff=["applications","commercial","analytics","audit","community"];
+ const allowed=currentRole==="admin"?[...common,...staff,"team","revenue"]:currentRole==="editor"?[...common,...staff]:currentRole==="reporter"?common:[];
+ if(!allowed.includes(tab))return;
+ ["stories","write","account","team","applications","commercial","revenue","analytics","audit","community","notifications"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);const nav=document.querySelector('[data-tab="'+t+'"]');if(nav)nav.classList.toggle("active",t===tab);});
+ if(tab==="team"&&currentRole==="admin")loadTeam();
+ if(tab==="revenue"&&currentRole==="admin")loadRevenueDashboard();
+ if(tab==="commercial"&&(currentRole==="admin"||currentRole==="editor"))loadCommercialEnquiries();
+ if(tab==="applications"&&(currentRole==="admin"||currentRole==="editor"))loadApplications();
+ if(tab==="analytics"&&(currentRole==="admin"||currentRole==="editor")){loadAnalytics();loadAudienceAnalytics();}
+ if(tab==="audit"&&(currentRole==="admin"||currentRole==="editor"))loadAuditLog();
+ if(tab==="community"&&roleCanPublish())loadCommunityComments();
+ if(tab==="notifications")loadNotifications();
+}
 function setEditorPermissions(){$("sponsorshipFields").classList.toggle("hidden",!roleCanPublish());$("sponsorNameField").classList.toggle("hidden",!roleCanPublish()||$("contentType").value!=="sponsored");$("sponsorDisclosureField").classList.toggle("hidden",!roleCanPublish()||$("contentType").value!=="sponsored");const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&!["draft","in_review"].includes(o.value))o.disabled=true;});$("editorialNotesField").classList.toggle("hidden",!roleCanPublish());$("statusHint").textContent=roleCanPublish()?"Review submissions, return reports for corrections, publish, or schedule approved stories.":"Save a draft or submit it for editorial review. You cannot publish your own report.";if(!roleCanPublish()&&!["draft","in_review"].includes(status.value))status.value="draft";}
 
 async function loadCategories(){
@@ -581,6 +595,8 @@ async function refreshSessionUser(){
  if(!currentUser){show("loginView");return;}
  $("identity").textContent=(currentUser.email||"")+(currentRole?" · "+currentRole:"");
  $("sideUser").textContent=(currentUser.email||"")+" · "+(currentRole||"pending role");
+ $("statAll").parentElement.querySelector("span").textContent=currentRole==="reporter"?"Your stories":"All newsroom stories";
+ $("storiesTab").querySelector(".toolbar .small").textContent=currentRole==="reporter"?"Manage your drafts, submissions and stories returned for corrections.":"Review drafts, manage publication and edit reports.";
  $("accountEmail").value=currentUser.email||"";$("accountRole").value=currentRole||"Not assigned";$("profileDisplayName").value=currentUser.user_metadata?.display_name||"";$("profileBio").value=currentUser.user_metadata?.bio||"";
  if(currentRole==="admin"||currentRole==="editor"||currentRole==="reporter"){
   show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");$("applicationsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("analyticsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("auditNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("communityNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("commercialNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("revenueNav").classList.toggle("hidden",currentRole!=="admin");startNotificationUpdates();await loadCategories();await loadStories();await loadNotifications();setTab("stories");
