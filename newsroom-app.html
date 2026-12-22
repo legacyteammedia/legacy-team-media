@@ -267,6 +267,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = (id) => document.getElementById(id);
 let currentUser = null;
 let currentRole = null;
+let passwordRecoveryActive = false;
 let categories = [];
 let stories = [];
 let activeImageUrl = null;
@@ -591,6 +592,7 @@ function editStory(id){
  $("editorTitle").textContent="Edit story";$("deleteArticle").classList.toggle("hidden",currentRole!=="admin");setEditorPermissions();if(roleCanPublish())$("storyStatus").value=s.status||"draft";setTab("write");
 }
 async function refreshSessionUser(){
+ if(passwordRecoveryActive){show("resetView");return;}
  const {data,error}=await supabase.auth.getUser();if(error)throw error;
  currentUser=data.user;currentRole=currentUser?.app_metadata?.role||null;
  if(!currentUser){show("loginView");return;}
@@ -687,9 +689,12 @@ $("updatePasswordForm").addEventListener("submit",async e=>{
  if(error){message("resetMessage",error.message,"error");return;}
  await supabase.auth.signOut();$("newPassword").value="";show("loginView");message("loginMessage","Password updated. Sign in with your new password.","ok");
 });
-supabase.auth.onAuthStateChange(async(event,session)=>{
- if(event==="SIGNED_OUT"){currentUser=null;currentRole=null;show("loginView");}
- if(event==="PASSWORD_RECOVERY"){show("resetView");}
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){currentUser=null;currentRole=null;passwordRecoveryActive=false;show("loginView");}
+ if(event==="PASSWORD_RECOVERY"){passwordRecoveryActive=true;show("resetView");}
+ if(event==="SIGNED_IN"&&session?.user){
+  setTimeout(()=>{refreshSessionUser().catch(err=>{show("loginView");message("loginMessage",err.message||"Unable to open your newsroom account.","error");});},0);
+ }
 });
 try{await refreshSessionUser();}catch(err){show("loginView");message("loginMessage",err.message||"Unable to connect to the newsroom.","error");}
 </script>
