@@ -603,7 +603,10 @@ async function refreshSessionUser(){
  $("storiesTab").querySelector(".toolbar .small").textContent=currentRole==="reporter"?"Manage your drafts, submissions and stories returned for corrections.":"Review drafts, manage publication and edit reports.";
  $("accountEmail").value=currentUser.email||"";$("accountRole").value=currentRole||"Not assigned";$("profileDisplayName").value=currentUser.user_metadata?.display_name||"";$("profileBio").value=currentUser.user_metadata?.bio||"";
  if(currentRole==="admin"||currentRole==="editor"||currentRole==="reporter"){
-  show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");$("applicationsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("analyticsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("auditNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("communityNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("commercialNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("revenueNav").classList.toggle("hidden",currentRole!=="admin");startNotificationUpdates();await loadCategories();await loadStories();await loadNotifications();const requested=new URLSearchParams(location.search);if(requested.get("tab")==="notifications")setTab("notifications");else if(requested.get("compose")==="post"||requested.get("compose")==="video"){clearEditor();setTab("write");if(requested.get("compose")==="video"){$("storyVideoUrl").focus();}}else setTab("stories");
+  show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");$("applicationsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("analyticsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("auditNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("communityNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("commercialNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("revenueNav").classList.toggle("hidden",currentRole!=="admin");startNotificationUpdates();
+  try{await loadCategories();}catch(err){message("editorMessage","Your newsroom access is active, but categories could not load: "+(err.message||"Unknown error"),"error");}
+  try{await loadStories();}catch(err){message("storiesMessage","Your newsroom access is active, but stories could not load: "+(err.message||"Unknown error"),"error");}
+  await loadNotifications();const requested=new URLSearchParams(location.search);if(requested.get("tab")==="notifications")setTab("notifications");else if(requested.get("compose")==="post"||requested.get("compose")==="video"){clearEditor();setTab("write");if(requested.get("compose")==="video"){$("storyVideoUrl").focus();}}else setTab("stories");
  }else if((currentUser.email||"").toLowerCase()==="legacyprintsgh52@gmail.com"){
   show("bootstrapView");
  }else{
@@ -612,10 +615,11 @@ async function refreshSessionUser(){
 }
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();hideMessage("loginMessage");$("loginButton").disabled=true;$("loginButton").textContent="Signing in…";
- const {error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- $("loginButton").disabled=false;$("loginButton").textContent="Sign in to newsroom";
- if(error){message("loginMessage",error.message,"error");return;}
- try{await refreshSessionUser();}catch(err){message("loginMessage",err.message||"Could not load newsroom.","error");}
+ try{
+  const {error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error){const detail=error.code==="invalid_credentials"?"The email or password is incorrect. Use Forgot password if you need to reset it.":error.code==="email_not_confirmed"?"This email address has not been confirmed. Check your inbox for the confirmation message.":error.message;message("loginMessage",detail,"error");}
+ }catch(err){message("loginMessage",err.message||"The sign-in request could not reach the authentication service. Check your connection and try again.","error");}
+ finally{$("loginButton").disabled=false;$("loginButton").textContent="Sign in to newsroom";}
 });
 $("resetButton").addEventListener("click",async()=>{
  const email=$("email").value.trim();if(!email){message("loginMessage","Enter your email address first, then tap Forgot password again.","warn");return;}
