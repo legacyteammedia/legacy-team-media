@@ -135,6 +135,20 @@ footer{background:linear-gradient(115deg,#061b50,#092b70);border-top:5px solid #
  .mobile-bottom-nav a:active{transform:scale(.96)}
 }
 @media(min-width:801px){body{padding-bottom:0}}
+
+/* Final mobile masthead fix: keep the requested controls visible above the fold */
+@media(max-width:800px){
+ .masthead-inner{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:0!important;padding:10px 0!important}
+ .masthead .brand-logo{width:min(220px,52vw)!important;max-height:62px!important}
+ .masthead-right{display:flex!important;flex:1 0 100%!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;width:100%!important;max-width:none!important}
+ .site-actions{display:flex!important;order:0!important;justify-content:flex-end!important;align-items:center!important;gap:14px!important;width:100%!important}
+ .site-action{width:44px!important;height:44px!important;flex:0 0 44px!important;font-size:24px!important}
+ .site-action.plus{font-size:29px!important}
+ .mast-search{display:flex!important;order:1!important;width:100%!important;max-width:none!important}
+ .mast-search input{flex:1!important;width:100%!important;min-width:0!important;min-height:36px!important}
+ .mast-date{order:2!important;text-align:right!important}
+ .social-links{display:none!important}
+}
 </style>
 </head>
 <body>
