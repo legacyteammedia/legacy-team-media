@@ -204,7 +204,7 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(el
 <div class="analytics-panel"><h3>Campaign pipeline</h3><div id="revenueCampaignBreakdown" class="analytics-list"></div></div>
 </div>
 <div class="analytics-note">These figures are based on advertising enquiry records and amounts staff have manually entered. They are not independently verified bank or mobile-money settlements. Refunded campaigns are excluded from receipts. Online checkout, automatic payment verification, premium subscriptions and ad-network payouts are not connected yet.</div>
-<div class="toolbar" style="margin-top:22px"><h3 style="margin:0">Recent commercial records</h3><button class="btn" type="button" id="openCommercialFromRevenue">Manage advertising enquiries</button></div>
+<div class="toolbar" style="margin-top:22px"><h3 style="margin:0">Recent commercial records</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn light" type="button" id="exportRevenueCsv">Export CSV</button><button class="btn" type="button" id="openCommercialFromRevenue">Manage advertising enquiries</button></div></div>
 <div id="revenueRecent" class="analytics-list"><div class="small">Loading records…</div></div>
 </section>
 <section id="commercialTab" class="panel hidden">
@@ -368,6 +368,29 @@ async function loadRevenueDashboard(){
  const recent=rows.slice(0,8);
  $("revenueRecent").innerHTML=recent.length?recent.map(x=>'<div class="analytics-row"><span><strong>'+safeText(x.business_name)+'</strong><small>'+safeText(x.campaign_type)+' · '+safeText(dateLabel(x.created_at))+'</small></span><strong>GH₵ '+Number(x.amount_paid||0).toFixed(2)+'<small>'+safeText((x.payment_status||"not_quoted").replaceAll("_"," "))+'</small></strong></div>').join(""):'<div class="empty">No advertising enquiries have been received yet.</div>';
 }
+
+function revenueCsvCell(value){
+ const raw=String(value??"");
+ const safe=/^[=+@\\-\\t\\r]/.test(raw)?"'"+raw:raw;
+ return '"'+safe.replace(/"/g,'""')+'"';
+}
+async function exportRevenueCsv(){
+ if(currentRole!=="admin")return;
+ const button=$("exportRevenueCsv");button.disabled=true;button.textContent="Preparing…";
+ const {data,error}=await supabase.from("advertising_enquiries").select("business_name,contact_name,email,phone,campaign_type,status,quoted_amount,amount_paid,payment_status,payment_reference,created_at,payment_updated_at").order("created_at",{ascending:false}).limit(5000);
+ button.disabled=false;button.textContent="Export CSV";
+ if(error){message("revenueMessage","Could not export revenue records: "+error.message,"error");return;}
+ const columns=["Business","Contact","Email","Phone","Campaign","Enquiry status","Agreed price (GHS)","Amount received (GHS)","Payment status","Payment reference","Enquiry date","Payment updated"];
+ const rows=(data||[]).map(x=>[x.business_name,x.contact_name,x.email,x.phone,x.campaign_type,x.status,x.quoted_amount,x.amount_paid,x.payment_status,x.payment_reference,x.created_at,x.payment_updated_at]);
+ const csv=[columns,...rows].map(row=>row.map(revenueCsvCell).join(",")).join("\r\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="legacy-media-revenue-report-"+new Date().toISOString().slice(0,10)+".csv";
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ message("revenueMessage","Revenue report exported. "+rows.length+" records included. This report contains manually recorded payment details.","ok");
+}
+$("exportRevenueCsv").addEventListener("click",exportRevenueCsv);
+
 $("refreshRevenue").addEventListener("click",loadRevenueDashboard);
 $("openCommercialFromRevenue").addEventListener("click",()=>setTab("commercial"));
 
