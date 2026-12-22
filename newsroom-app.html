@@ -301,7 +301,7 @@ async function loadNotifications(){
  const {data,error}=await supabase.from("newsroom_notifications").select("id,notification_type,title,message,entity_type,entity_id,link_path,created_at,read_at").order("created_at",{ascending:false}).limit(50);
  if(error){$("notificationsMessage").textContent="Could not load notifications: "+error.message;$("notificationsMessage").className="notice error";list.innerHTML="";return;}
  $("notificationsMessage").classList.add("hidden");
- const items=data||[];const {count,countError}=await supabase.from("newsroom_notifications").select("id",{count:"exact",head:true}).is("read_at",null);
+ const items=data||[];const {count,error:countError}=await supabase.from("newsroom_notifications").select("id",{count:"exact",head:true}).is("read_at",null);
  if(countError){$("notificationsMessage").textContent="Notifications loaded, but the unread count could not be refreshed.";$("notificationsMessage").className="notice warn";}
  const unread=Number(count||0);const badge=$("notificationsBadge");badge.textContent=unread>99?"99+":String(unread);badge.classList.toggle("hidden",unread===0);
  if(!items.length){list.innerHTML='<div class="empty">You have no notifications yet. New newsroom activity will appear here.</div>';return;}
