@@ -95,6 +95,6 @@ form.addEventListener("submit",async e=>{e.preventDefault();const button=documen
 <a href="account.html" data-nav="account"><span class="nav-icon" aria-hidden="true">◎</span><span>Account</span></a>
 </nav>
 <script>
-(()=>{const path=location.pathname.split('/').pop()||'index.html';const hash=location.hash;let active='home';if(path==='account.html')active='account';else if(path==='advertising.html')active='adverts';else if(path==='article.html')active='news';else if(path==='videos.html')active='videos';else if(hash==='#latest'||hash==='#categories')active='news';const item=document.querySelector('.mobile-bottom-nav [data-nav="'+active+'"]');if(item){item.classList.add('current');item.setAttribute('aria-current','page');}})();
+(()=>{const nav=document.querySelector('.mobile-bottom-nav');if(!nav)return;const update=()=>{const path=location.pathname.split('/').pop()||'index.html';const hash=location.hash;let active='home';if(path==='account.html'||path==='notifications.html')active='account';else if(path==='advertising.html')active='adverts';else if(path==='article.html')active='news';else if(path==='videos.html')active='videos';else if(path==='index.html'&&(hash==='#latest'||hash==='#categories'))active='news';nav.querySelectorAll('[data-nav]').forEach(link=>{const selected=link.dataset.nav===active;link.classList.toggle('current',selected);if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});};update();window.addEventListener('hashchange',update);})();
 </script>
 </body></html>
