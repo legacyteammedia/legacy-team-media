@@ -83,3 +83,47 @@ self.addEventListener("fetch", event => {
 self.addEventListener("message", event => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
+
+self.addEventListener("push", event => {
+  event.waitUntil((async () => {
+    let payload = {};
+    try {
+      payload = event.data ? event.data.json() : {};
+    } catch (_) {
+      payload = { body: event.data ? event.data.text() : "" };
+    }
+    const title = String(payload.title || "Legacy Media");
+    const options = {
+      body: String(payload.body || "There is a new update from Legacy Media."),
+      icon: BASE_PATH + "assets/legacy-media-app-icon.svg",
+      badge: BASE_PATH + "assets/legacy-media-app-icon.svg",
+      tag: String(payload.tag || "legacy-media-news"),
+      renotify: Boolean(payload.renotify),
+      data: { url: payload.url || BASE_PATH }
+    };
+    await self.registration.showNotification(title, options);
+  })());
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    let target;
+    try {
+      target = new URL(event.notification.data?.url || BASE_PATH, self.location.origin);
+    } catch (_) {
+      target = new URL(BASE_PATH, self.location.origin);
+    }
+    if (target.origin !== self.location.origin || !target.pathname.startsWith(BASE_PATH)) {
+      target = new URL(BASE_PATH, self.location.origin);
+    }
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.location.origin + BASE_PATH) && "focus" in client) {
+        await client.navigate(target.href);
+        return client.focus();
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(target.href);
+  })());
+});
