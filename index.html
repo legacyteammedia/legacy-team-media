@@ -366,25 +366,38 @@ supabase.auth.onAuthStateChange((_event,session)=>{readerUser=session?.user||nul
   let installPrompt = null;
   const installButton = document.getElementById("installAppButton");
   const installHelp = document.getElementById("installHelp");
+  const installBanner = document.querySelector(".pwa-install");
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (isStandalone && installBanner) installBanner.hidden = true;
+  if (installButton) {
+    installButton.hidden = isStandalone;
+    installButton.textContent = "How to install";
+  }
   window.addEventListener("beforeinstallprompt", event => {
     event.preventDefault();
     installPrompt = event;
-    if (installButton) installButton.hidden = false;
-    if (installHelp) installHelp.textContent = "Install the Android app experience directly on your phone.";
+    if (installButton) {
+      installButton.hidden = false;
+      installButton.textContent = "Install app";
+    }
+    if (installHelp) installHelp.textContent = "Add Legacy Media to your home screen for quick access.";
   });
   installButton?.addEventListener("click", async () => {
     if (!installPrompt) {
-      if (installHelp) installHelp.textContent = "In Chrome, open the ⋮ menu and choose Install app or Add to Home screen.";
+      if (installHelp) installHelp.textContent = isAppleMobile
+        ? "On iPhone or iPad: tap Share in Safari, then choose Add to Home Screen."
+        : "In Chrome: open the ⋮ menu, then choose Install app or Add to Home screen.";
+      installButton.textContent = "Steps shown above";
       return;
     }
     installPrompt.prompt();
     await installPrompt.userChoice;
     installPrompt = null;
-    installButton.hidden = true;
+    installButton.textContent = "How to install";
   });
   window.addEventListener("appinstalled", () => {
-    if (installButton) installButton.hidden = true;
-    if (installHelp) installHelp.textContent = "Legacy Media is installed on your device.";
+    if (installBanner) installBanner.hidden = true;
   });
 })();
 </script>
