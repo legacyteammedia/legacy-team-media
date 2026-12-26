@@ -316,7 +316,7 @@ async function loadCategories(){
  $("storyCategory").innerHTML=categories.map(c=>'<option value="'+safeText(c.id)+'">'+safeText(c.name)+'</option>').join("");
 }
 async function loadStories(){
- const {data,error}=await supabase.from("articles").select("id,title,slug,excerpt,status,is_featured,published_at,created_at,cover_image_url,video_url,category_id,author_id,byline,image_credit,sources,editorial_notes,reviewed_by,reviewed_at,content_type,sponsor_name,sponsor_disclosure,categories(name),profiles(display_name)").order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await supabase.from("articles").select("id,title,slug,excerpt,body,status,is_featured,published_at,created_at,cover_image_url,video_url,category_id,author_id,byline,image_credit,sources,editorial_notes,reviewed_by,reviewed_at,content_type,sponsor_name,sponsor_disclosure,categories(name),profiles(display_name)").order("created_at",{ascending:false}).limit(100);
  if(error)throw error;stories=data||[];renderStories();
  $("statAll").textContent=stories.length;
  $("statDraft").textContent=stories.filter(s=>s.status==="draft").length;
