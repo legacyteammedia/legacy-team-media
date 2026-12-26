@@ -173,6 +173,7 @@ main[id],section[id],article[id]{scroll-margin-top:92px}
 <div class="field"><label for="publishAt">Schedule date and time</label><input id="publishAt" type="datetime-local"><div class="small">Required when scheduling a story. Scheduled stories publish automatically at this time (Ghana time).</div></div>
 </div>
 <label class="checkline"><input id="featured" type="checkbox"> Feature this story on the homepage</label>
+<div id="breakingAlertField" class="notice warn hidden" style="margin:12px 0"><label class="checkline" style="margin:0;color:#694d00"><input id="sendBreakingAlert" type="checkbox"> Send a breaking-news alert after publishing this story</label><div class="small" style="margin-top:6px">Use only for urgent, verified developments. This sends a device notification to readers who have enabled alerts. It does not send alerts for scheduled stories.</div></div>
 <div class="actions"><button class="btn" id="saveArticle" type="submit">Save story</button><button class="btn light" id="resetArticle" type="button">Clear form</button><button class="btn danger hidden" id="deleteArticle" type="button">Delete story</button></div>
 </form>
 </section>
@@ -309,7 +310,7 @@ function setTab(tab){
  if(tab==="community"&&roleCanPublish())loadCommunityComments();
  if(tab==="notifications")loadNotifications();
 }
-function setEditorPermissions(){const reporter=currentRole==="reporter";$("featured").disabled=reporter;$("featured").checked=reporter?false:$("featured").checked;$("featured").title=reporter?"Only editors and administrators can feature homepage stories.":"";$("sponsorshipFields").classList.toggle("hidden",!roleCanPublish());$("sponsorNameField").classList.toggle("hidden",!roleCanPublish()||$("contentType").value!=="sponsored");$("sponsorDisclosureField").classList.toggle("hidden",!roleCanPublish()||$("contentType").value!=="sponsored");const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&!["draft","in_review","needs_revision"].includes(o.value))o.disabled=true;});const returnedForCorrections=reporter&&status.value==="needs_revision";$("editorialNotesField").classList.toggle("hidden",!roleCanPublish()&&!returnedForCorrections);$("editorialNotes").readOnly=returnedForCorrections;$("editorialNotes").setAttribute("aria-readonly",String(returnedForCorrections));$("statusHint").textContent=roleCanPublish()?"Review submissions, return reports for corrections, publish, or schedule approved stories.":returnedForCorrections?"Read the editor’s feedback below, make the requested corrections, then submit the story for review again.":"Save a draft or submit it for editorial review. You cannot publish your own report.";if(!roleCanPublish()&&!["draft","in_review","needs_revision"].includes(status.value))status.value="draft";}
+function setEditorPermissions(){const reporter=currentRole==="reporter";const existingStory=stories.find(s=>s.id===$("articleId").value);$("breakingAlertField").classList.toggle("hidden",!roleCanPublish()||existingStory?.status==="published");$("sendBreakingAlert").disabled=!roleCanPublish();$("featured").disabled=reporter;$("featured").checked=reporter?false:$("featured").checked;$("featured").title=reporter?"Only editors and administrators can feature homepage stories.":"";$("sponsorshipFields").classList.toggle("hidden",!roleCanPublish());$("sponsorNameField").classList.toggle("hidden",!roleCanPublish()||$("contentType").value!=="sponsored");$("sponsorDisclosureField").classList.toggle("hidden",!roleCanPublish()||$("contentType").value!=="sponsored");const status=$("storyStatus");[...status.options].forEach(o=>{if(!roleCanPublish()&&!["draft","in_review","needs_revision"].includes(o.value))o.disabled=true;});const returnedForCorrections=reporter&&status.value==="needs_revision";$("editorialNotesField").classList.toggle("hidden",!roleCanPublish()&&!returnedForCorrections);$("editorialNotes").readOnly=returnedForCorrections;$("editorialNotes").setAttribute("aria-readonly",String(returnedForCorrections));$("statusHint").textContent=roleCanPublish()?"Review submissions, return reports for corrections, publish, or schedule approved stories.":returnedForCorrections?"Read the editor’s feedback below, make the requested corrections, then submit the story for review again.":"Save a draft or submit it for editorial review. You cannot publish your own report.";if(!roleCanPublish()&&!["draft","in_review","needs_revision"].includes(status.value))status.value="draft";}
 
 async function loadCategories(){
  const {data,error}=await supabase.from("categories").select("id,name,slug").order("name");
@@ -599,12 +600,12 @@ function renderStories(){
   $("storyTable").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editStory(b.dataset.edit)));
  }
  function clearEditor(){
- $("articleForm").reset();$("contentType").value="editorial";$("sponsorName").value="";$("sponsorDisclosure").value="";$("articleId").value="";$("editorTitle").textContent="Create a story";$("deleteArticle").classList.add("hidden");$("imagePreview").classList.add("hidden");activeImageUrl=null;hideMessage("editorMessage");setEditorPermissions();
+ $("articleForm").reset();$("sendBreakingAlert").checked=false;$("contentType").value="editorial";$("sponsorName").value="";$("sponsorDisclosure").value="";$("articleId").value="";$("editorTitle").textContent="Create a story";$("deleteArticle").classList.add("hidden");$("imagePreview").classList.add("hidden");activeImageUrl=null;hideMessage("editorMessage");setEditorPermissions();
 }
 function editStory(id){
  const s=stories.find(x=>x.id===id);if(!s)return;
  $("articleId").value=s.id;$("storyTitle").value=s.title||"";$("storyCategory").value=s.category_id||"";$("storyAuthor").value=s.byline||s.profiles?.display_name||currentUser.email||"";
- $("storySummary").value=s.excerpt||"";$("storyBody").value=s.body||"";$("storyVideoUrl").value=s.video_url||"";$("contentType").value=s.content_type||"editorial";$("sponsorName").value=s.sponsor_name||"";$("sponsorDisclosure").value=s.sponsor_disclosure||"";$("editorialNotes").value=s.editorial_notes||"";$("storySources").value=Array.isArray(s.sources)?s.sources.map(x=>(x.label||"Source")+" | "+(x.url||"")).join("\n"):"";$("imageCredit").value=s.image_credit||"";$("storyStatus").value=s.status||"draft";$("featured").checked=!!s.is_featured;$("publishAt").value=s.published_at?new Date(s.published_at).toISOString().slice(0,16):"";
+ $("storySummary").value=s.excerpt||"";$("storyBody").value=s.body||"";$("storyVideoUrl").value=s.video_url||"";$("contentType").value=s.content_type||"editorial";$("sponsorName").value=s.sponsor_name||"";$("sponsorDisclosure").value=s.sponsor_disclosure||"";$("editorialNotes").value=s.editorial_notes||"";$("storySources").value=Array.isArray(s.sources)?s.sources.map(x=>(x.label||"Source")+" | "+(x.url||"")).join("\n"):"";$("imageCredit").value=s.image_credit||"";$("storyStatus").value=s.status||"draft";$("featured").checked=!!s.is_featured;$("sendBreakingAlert").checked=false;$("publishAt").value=s.published_at?new Date(s.published_at).toISOString().slice(0,16):"";
  activeImageUrl=s.cover_image_url||null;if(activeImageUrl){$("imagePreview").src=activeImageUrl;$("imagePreview").classList.remove("hidden");}else $("imagePreview").classList.add("hidden");
  $("editorTitle").textContent="Edit story";$("deleteArticle").classList.toggle("hidden",currentRole!=="admin");setEditorPermissions();if(roleCanPublish())$("storyStatus").value=s.status||"draft";setTab("write");
 }
@@ -663,11 +664,11 @@ $("storyImage").addEventListener("change",()=>{
  if(f.size>10*1024*1024){message("editorMessage","Image exceeds the 10 MB limit.","error");$("storyImage").value="";return;}
  const url=URL.createObjectURL(f);$("imagePreview").src=url;$("imagePreview").classList.remove("hidden");
 });
-$("contentType").addEventListener("change",()=>{setEditorPermissions();});
+$("contentType").addEventListener("change",()=>{setEditorPermissions();});$("storyStatus").addEventListener("change",setEditorPermissions);
 $("articleForm").addEventListener("submit",async e=>{
  e.preventDefault();hideMessage("editorMessage");
  const id=$("articleId").value||null,title=$("storyTitle").value.trim(),categoryId=$("storyCategory").value;
- const status=$("storyStatus").value;
+ const status=$("storyStatus").value;const sendBreakingAlert=roleCanPublish()&&status==="published"&&$("sendBreakingAlert").checked;
  const scheduled=$("publishAt").value?new Date($("publishAt").value).toISOString():null;
  if(status==="scheduled"&&(!scheduled||new Date(scheduled)<=new Date())){message("editorMessage","Choose a future date and time for scheduled publication.","error");return;}
  if(!categoryId){message("editorMessage","Choose a news category.","error");return;}
@@ -688,11 +689,20 @@ $("articleForm").addEventListener("submit",async e=>{
   const contentType=roleCanPublish()?$("contentType").value:"editorial";const sponsorName=contentType==="sponsored"?$("sponsorName").value.trim():null;const sponsorDisclosure=contentType==="sponsored"?$("sponsorDisclosure").value.trim():null;if(contentType==="sponsored"&&(!sponsorName||!sponsorDisclosure))throw new Error("Sponsored content requires a sponsor name and a public disclosure.");let videoUrl=$("storyVideoUrl").value.trim();const videoFile=$("storyVideoFile").files?.[0];if(videoUrl&&videoFile)throw new Error("Use either a video link or a video file, not both.");if(videoUrl){let parsed;try{parsed=new URL(videoUrl);}catch(e){throw new Error("Enter a valid video link.");}const isLegacyUploadedVideo=parsed.protocol==="https:"&&parsed.hostname==="mgmzfayowrhkytzledkg.supabase.co"&&parsed.pathname.startsWith("/storage/v1/object/public/news-videos/");if(parsed.protocol!=="https:"&& !isLegacyUploadedVideo)throw new Error("Use a secure HTTPS video link.");if(!isLegacyUploadedVideo&&!(parsed.hostname==="youtu.be"||parsed.hostname.endsWith("youtube.com")||parsed.hostname.endsWith("vimeo.com")||parsed.hostname==="tiktok.com"||parsed.hostname.endsWith("tiktok.com")))throw new Error("Use a supported HTTPS YouTube, Vimeo or TikTok video link.");}if(videoFile){if(videoFile.size>50*1024*1024)throw new Error("Video exceeds the 50 MB limit. Compress it or use a hosted video link.");if(!["video/mp4","video/webm","video/quicktime"].includes(videoFile.type))throw new Error("Use an MP4, WEBM or MOV video file.");const ext=videoFile.type==="video/webm"?"webm":videoFile.type==="video/quicktime"?"mov":"mp4";const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;const {error:videoUploadError}=await supabase.storage.from("news-videos").upload(path,videoFile,{contentType:videoFile.type,upsert:false});if(videoUploadError)throw videoUploadError;videoUrl=supabase.storage.from("news-videos").getPublicUrl(path).data.publicUrl;}const payload={video_url:videoUrl||null,content_type:contentType,sponsor_name:sponsorName,sponsor_disclosure:sponsorDisclosure,title,slug:slugify(title)+"-"+Date.now().toString().slice(-6),excerpt:$("storySummary").value.trim(),body:$("storyBody").value.trim(),byline:$("storyAuthor").value.trim(),image_credit:$("imageCredit").value.trim(),sources,category_id:categoryId,author_id:id?(stories.find(s=>s.id===id)?.author_id||currentUser.id):currentUser.id,cover_image_url:imageUrl,status,is_featured:roleCanPublish()&&$("featured").checked,published_at:publishedAt,updated_at:new Date().toISOString()};
   if(roleCanPublish()){payload.editorial_notes=$("editorialNotes").value.trim()||null;payload.reviewed_by=currentUser.id;payload.reviewed_at=new Date().toISOString();}
   let result;
-  if(id){delete payload.author_id;delete payload.slug;result=await supabase.from("articles").update(payload).eq("id",id).select("id").single();}
-  else result=await supabase.from("articles").insert(payload).select("id").single();
+  if(id){delete payload.author_id;delete payload.slug;result=await supabase.from("articles").update(payload).eq("id",id).select("id,slug").single();}
+  else result=await supabase.from("articles").insert(payload).select("id,slug").single();
   if(result.error)throw result.error;
-  const successText=status==="published"?"Story published successfully.":status==="scheduled"?"Story approved and scheduled for automatic publication.":status==="in_review"?"Story submitted to the editors for review.":status==="needs_revision"?"Story returned to the reporter with correction notes.":"Story saved successfully in the newsroom database.";
-  await loadStories();clearEditor();setTab("stories");message("storiesMessage",successText,"ok");
+  let successText=status==="published"?"Story published successfully.":status==="scheduled"?"Story approved and scheduled for automatic publication.":status==="in_review"?"Story submitted to the editors for review.":status==="needs_revision"?"Story returned to the reporter with correction notes.":"Story saved successfully in the newsroom database.";
+  let alertNotice="";
+  if(sendBreakingAlert){
+   try{
+    const articleUrl=new URL("article.html?slug="+encodeURIComponent(result.data.slug),location.href).toString();
+    const {data:pushData,error:pushError}=await supabase.functions.invoke("send-reader-push",{body:{title,body:$("storySummary").value.trim()||"Read the latest verified update from Legacy Media Group.",url:articleUrl}});
+    if(pushError||pushData?.error)throw new Error(pushData?.error||pushError?.message||"The alert service could not send the notification.");
+    alertNotice=Number(pushData?.sent||0)>0?" Breaking-news alert sent to "+pushData.sent+" reader device(s).":" Story published, but no reader devices are currently subscribed to breaking-news alerts.";
+   }catch(pushError){alertNotice=" Story published, but the breaking-news alert was not sent: "+(pushError.message||"Notification service unavailable.");}
+  }
+  await loadStories();clearEditor();setTab("stories");message("storiesMessage",successText+alertNotice,alertNotice&&!alertNotice.includes("sent to")?"warn":"ok");
  }catch(err){message("editorMessage",err.message||"Could not save story.","error");}
  finally{$("saveArticle").disabled=false;$("saveArticle").textContent="Save story";}
 });
