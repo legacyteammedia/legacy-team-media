@@ -21,6 +21,7 @@ a.secondary{background:#edf3ff;color:var(--navy)}
 a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 footer{margin-top:28px;color:#8290a5;font-size:11px}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#061b50"><link rel="icon" href="assets/legacy-media-app-icon.svg" type="image/svg+xml">
 </head>
 <body>
 <main id="main-content">
@@ -31,5 +32,6 @@ footer{margin-top:28px;color:#8290a5;font-size:11px}
 <div class="actions"><a class="button" href="index.html">Go to homepage</a><a class="button secondary" href="videos.html">Watch videos</a></div>
 <footer>Stories that matter. Voices that count.</footer>
 </main>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}</script>
 </body>
 </html>

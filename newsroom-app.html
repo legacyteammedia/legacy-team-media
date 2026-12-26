@@ -60,6 +60,7 @@ main[id],section[id],article[id]{scroll-margin-top:92px}
 @media(max-width:700px){input,select,textarea{font-size:16px!important}main{max-width:100%;margin:18px 12px;padding:22px!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#061b50"><link rel="icon" href="assets/legacy-media-app-icon.svg" type="image/svg+xml">
 </head>
 <body><a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="top">
@@ -718,5 +719,6 @@ supabase.auth.onAuthStateChange((event,session)=>{
 });
 try{await refreshSessionUser();}catch(err){show("loginView");message("loginMessage",err.message||"Unable to connect to the newsroom.","error");}
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}</script>
 </body>
 </html>

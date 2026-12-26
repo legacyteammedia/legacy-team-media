@@ -47,6 +47,7 @@ main[id],section[id],article[id]{scroll-margin-top:96px}
   <meta name="twitter:title" content="Advertise With Legacy Media Group">
   <meta name="twitter:description" content="Reach readers and viewers through sponsored articles, promotional videos and business advertising with Legacy Media Group.">
   <meta name="twitter:image" content="https://legacyteammedia.github.io/legacy-team-media/assets/legacy-media-group-logo.svg">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#061b50"><link rel="icon" href="assets/legacy-media-app-icon.svg" type="image/svg+xml">
 </head>
 <body><a class="skip-link" href="#main-content">Skip to main content</a><div class="global-top-actions" aria-label="Quick actions"><a class="global-action" href="notifications.html" aria-label="Notifications" title="Notifications">🔔</a><details><summary class="global-action global-plus" aria-label="Create content" title="Create content">＋</summary><div class="global-menu"><a href="newsroom-app.html?compose=post">Create a news post</a><a href="newsroom-app.html?compose=video">Publish a video</a></div></details><a class="global-action" href="index.html#latest" aria-label="Search" title="Search">⌕</a></div>
 <header class="top"><a class="brand" href="index.html">LEGACY MEDIA<small>TRUTH • IMPACT • LEGACY</small></a><a href="index.html">← Back to homepage</a></header>
@@ -97,4 +98,5 @@ form.addEventListener("submit",async e=>{e.preventDefault();const button=documen
 <script>
 (()=>{const nav=document.querySelector('.mobile-bottom-nav');if(!nav)return;const update=()=>{const path=location.pathname.split('/').pop()||'index.html';const hash=location.hash;let active='home';if(path==='account.html'||path==='notifications.html')active='account';else if(path==='advertising.html')active='adverts';else if(path==='article.html')active='news';else if(path==='videos.html')active='videos';else if(path==='index.html'&&(hash==='#latest'||hash==='#categories'))active='news';nav.querySelectorAll('[data-nav]').forEach(link=>{const selected=link.dataset.nav===active;link.classList.toggle('current',selected);if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');});};update();window.addEventListener('hashchange',update);})();
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}</script>
 </body></html>
