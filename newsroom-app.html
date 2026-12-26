@@ -719,6 +719,6 @@ supabase.auth.onAuthStateChange((event,session)=>{
 });
 try{await refreshSessionUser();}catch(err){show("loginView");message("loginMessage",err.message||"Unable to connect to the newsroom.","error");}
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}</script>
-</body>
+
+<script src="assets/pwa-updates.js" defer></script></body>
 </html>
