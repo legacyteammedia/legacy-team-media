@@ -22,6 +22,26 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Version the service worker for this deployment
+        env:
+          BUILD_VERSION: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, re
+          path = pathlib.Path("service-worker.js")
+          source = path.read_text(encoding="utf-8")
+          version = os.environ["BUILD_VERSION"][:12]
+          source, count = re.subn(
+              r'^const CACHE_NAME = "legacy-media-pwa-[^"]+";',
+              f'const CACHE_NAME = "legacy-media-pwa-{version}";',
+              source,
+              count=1,
+              flags=re.M,
+          )
+          if count != 1:
+              raise SystemExit("Could not set the deployment cache version")
+          path.write_text(source, encoding="utf-8")
+          PY
       - name: Validate website scripts
         run: |
           python3 - <<'PY'
@@ -35,6 +55,8 @@ jobs:
           PY
           node --check /tmp/index.html.mjs
           node --check /tmp/article.html.mjs
+          node --check service-worker.js
+          node --check assets/pwa-updates.js
           cp audience-analytics.js /tmp/audience-analytics.mjs
           node --check /tmp/audience-analytics.mjs
           python3 -m py_compile scripts/generate_sitemap.py scripts/generate_rss.py
