@@ -184,6 +184,9 @@ main[id],section[id],article[id]{scroll-margin-top:96px}
 .home-categories .search{max-width:none;flex:1}
 .latest-section{padding:12px 0 34px}
 @media(max-width:620px){.home-categories{padding-top:12px}.home-categories .filters{margin-bottom:10px;gap:6px}.home-categories .chip{padding:8px 10px;font-size:11px}.home-categories .search-tools{max-width:none}.latest-section{padding-top:8px}}
+
+/* Managed in-feed advertising */
+.legacy-ad-card{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);gap:18px;align-items:center;padding:18px;background:linear-gradient(110deg,#f5f8ff,#fff);border:1px solid #d8e2f2;border-left:6px solid #e0b84f;border-radius:12px;box-shadow:0 6px 18px #1023440b}.legacy-ad-card .ad-label{font-size:10px;font-weight:900;letter-spacing:1.4px;color:#806000}.legacy-ad-card h3{margin:5px 0;color:#071b4d;font-size:20px}.legacy-ad-card p{margin:0;color:#5b6880;font-size:13px}.legacy-ad-card img,.legacy-ad-card video{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:8px;background:#071326}.legacy-ad-card .ad-cta{display:inline-block;margin-top:10px;padding:9px 13px;border-radius:7px;background:#0756c9;color:#fff;font-size:12px;font-weight:900}.legacy-ad-card .ad-placeholder{min-height:120px;display:grid;place-items:center;text-align:center;padding:18px;border-radius:8px;background:linear-gradient(135deg,#071326,#0b3c83);color:#fff;font-weight:900}@media(max-width:650px){.legacy-ad-card{grid-template-columns:1fr}.legacy-ad-card img,.legacy-ad-card video{max-height:210px}}
 </style>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Legacy Media Group">
@@ -241,9 +244,9 @@ main[id],section[id],article[id]{scroll-margin-top:96px}
 <div class="grid latest-grid" id="storyGrid"><div class="empty">Loading the latest news…</div></div>
 <div class="community-invite" style="margin:22px 0 0"><div><strong>Join the Legacy reader community</strong><p>Create a free reader account to follow your favourite topics and manage your reading interests. News remains open to everyone.</p></div><a class="btn" href="account.html">Join the community →</a></div>
 </div></section>
-<section aria-label="Advertisement" style="padding:18px 0 0"><div class="wrap"><div class="adslot"><strong>ADVERTISEMENT</strong>Advertising placement — available to approved partners. No third-party ads are active yet.</div></div></section>
+
 <section id="monetize"><div class="wrap"><div class="head"><div class="kicker" style="color:var(--blue)">Grow with Legacy</div><h2>News for everyone. More depth for members.</h2><p class="muted">Our business model is designed to keep essential reporting accessible while creating sustainable ways for readers and partners to support independent journalism.</p></div><div class="revenueGrid"><article class="revenueCard"><div class="eyebrow">For advertisers</div><h3>Reach an engaged audience</h3><p>Display placements, clearly labelled sponsored stories and brand campaigns for businesses in Ghana and abroad.</p><a class="btn" href="advertising.html">View advertising rates</a></article><article class="revenueCard"><div class="eyebrow">For readers</div><h3>Free news, optional premium</h3><p>Core news remains free. A future membership will offer selected investigations, in-depth analysis and exclusive reports.</p><span class="meta">Membership launch details to follow</span></article><article class="revenueCard"><div class="eyebrow">For partners</div><h3>Work with our newsroom</h3><p>Explore sponsored content, editorial partnerships and media campaigns. Paid placements will always be identified transparently.</p><a class="btn" href="#contact">Discuss a partnership</a></article></div><p class="sponsorNote">Editorial independence comes first. Advertising and sponsorship do not buy favourable coverage. Sponsored material will be labelled.</p></div></section>
-<section aria-label="Advertisement" style="padding:0 0 25px"><div class="wrap"><div class="adslot"><strong>ADVERTISEMENT</strong>Reserved placement for approved advertising partners.</div></div></section>
+
 <section id="about"><div class="wrap split"><div class="panel"><div class="kicker" style="color:var(--blue)">Who we are</div><h2>Built on stories. Driven by purpose.</h2><p class="muted">Legacy Media Group is an emerging digital media platform committed to informative reporting, thoughtful context and creative storytelling.</p></div><div class="panel dark"><div class="kicker">Our commitment</div><h2>Make every story count.</h2><p>We aim to make important developments accessible, engaging and responsibly presented.</p><a class="btn" style="background:var(--gold);color:#101828" href="#contact">Connect with us</a></div></div></section>
 <section id="contact"><div class="wrap panel"><div class="kicker" style="color:var(--blue)">Let's connect</div><h2>Have a story, tip or partnership idea?</h2><p class="muted">For help understanding a message, news tips, advertising, sponsored content, membership enquiries and partnerships, contact Legacy Media Group by phone or WhatsApp.</p><p><strong>Call us:</strong> <a href="tel:+233554744252">0554 744 252</a> · <a href="tel:+233201629042">020 162 9042</a></p><p><strong>WhatsApp us:</strong> <a href="https://wa.me/233554744252" target="_blank" rel="noopener noreferrer">0554 744 252</a> · <a href="https://wa.me/233201629042" target="_blank" rel="noopener noreferrer">020 162 9042</a></p><p class="sponsorNote">We do not accept payment for undisclosed coverage or guaranteed positive editorial treatment.</p></div></section>
 </main>
@@ -253,6 +256,19 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase=createClient("https://mgmzfayowrhkytzledkg.supabase.co","sb_publishable_eLD5aF234qYaF9XF-Andkw_lDQJJKhs");
 let stories=[];let feedLoaded=false;let active="All";const savedKey="legacy_saved_stories_v1";const grid=document.getElementById("storyGrid");
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let activeHomepageAds=[];
+function homepageAdMarkup(slot){
+ const ad=activeHomepageAds.length?activeHomepageAds[slot%activeHomepageAds.length]:null;
+ if(!ad)return '<aside class="legacy-ad-card" aria-label="House advertisement"><div><div class="ad-label">ADVERTISEMENT · LEGACY MEDIA GROUP</div><h3>Promote your business with us.</h3><p>Reach readers through our homepage and news articles. Ask about our introductory advertising packages.</p><a class="ad-cta" href="advertising.html">View advertising options →</a></div><div class="ad-placeholder">YOUR BRAND<br>COULD APPEAR HERE</div></aside>';
+ const media=ad.creative_type==="video"?'<video controls playsinline preload="metadata" src="'+escapeHtml(ad.media_url)+'"></video>':'<img loading="lazy" src="'+escapeHtml(ad.media_url)+'" alt="'+escapeHtml(ad.title)+'">';
+ const target=ad.target_url?'<a class="ad-cta" href="'+escapeHtml(ad.target_url)+'" target="_blank" rel="noopener noreferrer">Learn more →</a>':"";
+ return '<aside class="legacy-ad-card" aria-label="Sponsored advertisement"><div><div class="ad-label">ADVERTISEMENT · '+(ad.is_house_ad?"LEGACY MEDIA GROUP":"SPONSORED")+'</div><h3>'+escapeHtml(ad.title)+'</h3><p>'+escapeHtml(ad.advertiser_name)+'</p>'+target+'</div><div>'+media+'</div></aside>';
+}
+async function loadHomepageAds(){
+ try{const now=new Date().toISOString();const {data,error}=await supabase.from("display_ads").select("id,title,advertiser_name,creative_type,media_url,target_url,placements,is_house_ad").eq("status","active").contains("placements",["homepage"]).lte("starts_at",now).or("ends_at.is.null,ends_at.gt."+now).order("created_at",{ascending:true}).limit(30);if(error)throw error;activeHomepageAds=data||[];render();}
+ catch(error){console.warn("Homepage advertisements could not be loaded:",error);}
+}
 function readSaved(){try{const value=JSON.parse(localStorage.getItem(savedKey)||"[]");return Array.isArray(value)?value.filter(x=>typeof x==="string"):[]}catch(_){return[];}}
 let readerUser=null,cloudSavedIds=new Set(),savedSyncReady=false;
 async function loadCloudSaves(){
@@ -306,11 +322,11 @@ function render(){
   top.innerHTML='<div class="top-story-empty">Our newsroom is preparing its first reports. Published headlines will appear here.</div>';
  }
  const latest=items.filter(x=>x!==items[0]);
- grid.innerHTML=latest.length?latest.map(s=>{
+ grid.innerHTML=latest.length?latest.map((s,i)=>{
   const img=typeof s.image==="string"&&/^https:\/\//i.test(s.image)?'<img src="'+escapeHtml(s.image)+'" alt="'+escapeHtml(s.title||"News photograph")+'" loading="lazy">':"✦";
   const sponsored=s.contentType==="sponsored"?'<span class="meta" style="display:inline-block;background:#fff2cc;color:#704d00;padding:4px 7px;border-radius:4px;font-weight:800">SPONSORED</span>':"";
   const key=String(s.slug||s.id),isSaved=saved.includes(key);
-  const storyUrl='article.html?'+(s.slug?'slug='+encodeURIComponent(s.slug):'id='+encodeURIComponent(s.id));return '<article class="card social-post"><div class="social-author"><span class="social-avatar">L</span><span>LEGACY MEDIA GROUP<small>Verified newsroom update</small></span></div><a class="story-image-link" href="'+storyUrl+'" aria-label="Read '+escapeHtml(s.title)+'"><div class="placeholder">'+img+'</div></a><div class="body">'+sponsored+'<div class="meta">'+escapeHtml(s.category)+' · '+escapeHtml(s.date)+'</div><h3><a href="'+storyUrl+'">'+escapeHtml(s.title)+'</a></h3><p>'+escapeHtml(s.summary)+'</p><p><a href="'+storyUrl+'" style="color:var(--blue);font-weight:800">READ FULL STORY →</a></p><div class="social-actions"><button type="button" class="save-story" data-save-story="'+escapeHtml(key)+'" aria-pressed="'+String(isSaved)+'">'+(isSaved?"♥ SAVED":"♡ SAVE STORY")+'</button><button type="button" class="share-story" data-share-story="'+escapeHtml(key)+'">↗ SHARE STORY</button></div></div></article>';
+  const storyUrl='article.html?'+(s.slug?'slug='+encodeURIComponent(s.slug):'id='+encodeURIComponent(s.id));const storyCard='<article class="card social-post"><div class="social-author"><span class="social-avatar">L</span><span>LEGACY MEDIA GROUP<small>Verified newsroom update</small></span></div><a class="story-image-link" href="'+storyUrl+'" aria-label="Read '+escapeHtml(s.title)+'"><div class="placeholder">'+img+'</div></a><div class="body">'+sponsored+'<div class="meta">'+escapeHtml(s.category)+' · '+escapeHtml(s.date)+'</div><h3><a href="'+storyUrl+'">'+escapeHtml(s.title)+'</a></h3><p>'+escapeHtml(s.summary)+'</p><p><a href="'+storyUrl+'" style="color:var(--blue);font-weight:800">READ FULL STORY →</a></p><div class="social-actions"><button type="button" class="save-story" data-save-story="'+escapeHtml(key)+'" aria-pressed="'+String(isSaved)+'">'+(isSaved?"♥ SAVED":"♡ SAVE STORY")+'</button><button type="button" class="share-story" data-share-story="'+escapeHtml(key)+'">↗ SHARE STORY</button></div></div></article>';return storyCard+(i%4===3?homepageAdMarkup(Math.floor(i/4)):"");
  }).join(""):'<div class="empty">'+(q||active!=="All"?'No matching stories. Try another keyword or select All stories.':(!feedLoaded?'Loading the latest news…':'No news has been published yet. Please check back soon.'))+'</div>';
 }
 
@@ -372,6 +388,7 @@ async function loadFeed(){
  render();
 }
 loadFeed();
+loadHomepageAds();
 loadCloudSaves().then(()=>render());
 supabase.auth.onAuthStateChange((_event,session)=>{readerUser=session?.user||null;loadCloudSaves().then(()=>render());});
 </script>
