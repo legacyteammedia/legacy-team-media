@@ -26,6 +26,8 @@
 /* Reading progress indicator */
 .reading-progress{position:fixed;top:0;left:0;right:0;height:4px;z-index:200;background:rgba(7,23,46,.12);pointer-events:none}.reading-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#0756c9,#d4af37);transform-origin:left;transition:width .08s linear}.reading-progress[aria-valuenow="100"] .reading-progress-fill{background:#d4af37}
 @media(prefers-reduced-motion:reduce){.reading-progress-fill{transition:none}}
+
+.article-ad-slot{margin:28px 0;padding:18px;border:1px solid #dbe4f1;border-left:6px solid #e0b84f;border-radius:12px;background:#f7f9fd}.article-ad-slot .ad-label{font-size:10px;font-weight:900;letter-spacing:1.4px;color:#806000}.article-ad-slot h3{margin:6px 0;color:#071b4d}.article-ad-slot p{margin:0;color:#5b6880;font-size:13px}.article-ad-slot img,.article-ad-slot video{display:block;width:100%;max-height:360px;object-fit:contain;background:#071326;border-radius:8px;margin-top:12px}.article-ad-slot a{display:inline-block;margin-top:12px;padding:9px 14px;border-radius:7px;background:#0756c9;color:#fff;font-weight:800;text-decoration:none;font-size:12px}
 </style><style>.global-top-actions{position:fixed;top:10px;right:12px;z-index:120;display:flex;gap:8px;align-items:center}.global-action{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:#eaf1ff;color:#082b72;border:1px solid #d7e4fa;text-decoration:none;font:900 22px Arial;cursor:pointer}.global-plus{background:#0756c9;color:#fff;font-size:25px}.global-menu{position:absolute;right:0;top:46px;width:205px;background:#fff;border:1px solid #dce4ef;border-radius:13px;box-shadow:0 12px 32px #07172e26;padding:7px}.global-menu a{display:block;padding:11px;border-radius:8px;text-decoration:none;color:#172033;font-size:13px;font-weight:800}.global-menu a:hover{background:#edf3ff;color:#0756c9}
 /* Accessibility and small-screen usability */
 html{scroll-behavior:smooth;scroll-padding-top:90px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -124,6 +126,27 @@ async function initCommunity(articleId,authorId=null){
 
 function addText(tag,text,parent){const el=document.createElement(tag);el.textContent=text;parent.appendChild(el);return el;}
 function getVideoEmbed(raw){try{const u=new URL(raw);if(u.protocol!=='https:')return null;let id='';if(u.hostname==='youtu.be')id=u.pathname.slice(1).split('/')[0];else if(['youtube.com','www.youtube.com','m.youtube.com','youtube-nocookie.com','www.youtube-nocookie.com'].includes(u.hostname)){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(embed|shorts)\//.test(u.pathname))id=u.pathname.split('/')[2]||'';if(id&&/^[A-Za-z0-9_-]{6,20}$/.test(id))return {url:'https://www.youtube-nocookie.com/embed/'+id,type:'youtube'};}else if(['vimeo.com','www.vimeo.com','player.vimeo.com'].includes(u.hostname)){id=u.pathname.split('/').filter(Boolean).pop()||'';if(/^\d+$/.test(id))return {url:'https://player.vimeo.com/video/'+id,type:'vimeo'};}else if(u.hostname==='www.tiktok.com'||u.hostname==='tiktok.com'){const m=u.pathname.match(/^\/@[A-Za-z0-9._-]+\/video\/(\d+)\/?$/);if(m)return {url:'https://www.tiktok.com/player/v1/'+m[1]+'?controls=1&music_info=1&description=1',type:'tiktok'};}return null;}catch(e){return null;}}
+
+async function loadArticleAds(){
+ try{
+  const now=new Date().toISOString();
+  const {data,error}=await supabase.from('display_ads').select('id,title,advertiser_name,creative_type,media_url,target_url,placements,is_house_ad').eq('status','active').contains('placements',['article']).lte('starts_at',now).or('ends_at.is.null,ends_at.gt.'+now).order('created_at',{ascending:true}).limit(10);
+  if(error)throw error;
+  const ads=data||[],paragraphs=Array.from(body.querySelectorAll(':scope > p'));
+  if(paragraphs.length<2)return;
+  const positions=paragraphs.length>7?[2,7]:[1];
+  positions.forEach((position,index)=>{
+   const ad=ads.length?ads[index%ads.length]:null;
+   const slot=document.createElement('aside');slot.className='article-ad-slot';slot.setAttribute('aria-label','Advertisement');
+   const label=document.createElement('div');label.className='ad-label';label.textContent='ADVERTISEMENT · '+(ad?(ad.is_house_ad?'LEGACY MEDIA GROUP':'SPONSORED'): 'LEGACY MEDIA GROUP');slot.appendChild(label);
+   const heading=document.createElement('h3');heading.textContent=ad?.title||'Promote your business with Legacy Media Group';slot.appendChild(heading);
+   const advertiser=document.createElement('p');advertiser.textContent=ad?.advertiser_name||'Reach readers through our homepage and news articles. View our advertising options.';slot.appendChild(advertiser);
+   if(ad?.media_url){let media;if(ad.creative_type==='video'){media=document.createElement('video');media.controls=true;media.playsInline=true;media.preload='metadata';}else{media=document.createElement('img');media.loading='lazy';media.alt=ad.title;}media.src=ad.media_url;slot.appendChild(media);}
+   const link=document.createElement('a');link.href=ad?.target_url||'advertising.html';link.textContent=ad?.target_url?'Learn more →':'Advertise with us →';if(ad?.target_url){link.target='_blank';link.rel='noopener noreferrer';}slot.appendChild(link);
+   paragraphs[position].after(slot);
+  });
+ }catch(error){console.warn('Article advertisements could not be loaded:',error);}
+}
 function renderStory(story){
  if(!story){title.textContent='Story not found';summary.textContent='This report may not have been published or may no longer be available.';hero.hidden=true;return;}
  document.title=story.title+' | Legacy Media Group';title.textContent=story.title;summary.textContent=story.summary||'';meta.textContent='LEGACY MEDIA GROUP · '+(story.category||'NEWS')+' · '+(story.date||'');const disclosure=document.getElementById('sponsoredDisclosure');if(story.contentType==='sponsored'){disclosure.hidden=false;disclosure.textContent='SPONSORED CONTENT · Sponsored by '+story.sponsorName+'. '+story.sponsorDisclosure;}else{disclosure.hidden=true;disclosure.textContent='';}updateStoryMetadata(story);
@@ -135,6 +158,7 @@ function renderStory(story){
  if(isUploadedVideo){const player=document.createElement('video');player.src=story.videoUrl;player.controls=true;player.playsInline=true;player.preload='metadata';player.setAttribute('aria-label',(story.title||'News video')+' video');player.style.cssText='display:block;width:100%;height:100%;object-fit:contain;background:#07172e';videoFrame.appendChild(player);videoCredit.textContent='Video: Legacy Media Group';videoSection.hidden=false;}
  else if(embed){if(embed.type==='tiktok'){videoFrame.classList.add('tiktok');videoCredit.textContent='Featured by Legacy Media · Original video credit supplied with the report.';}const frame=document.createElement('iframe');frame.src=embed.url;frame.title=(story.title||'News video')+' video';frame.loading='lazy';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';videoFrame.appendChild(frame);videoSection.hidden=false;}
  body.textContent='';(Array.isArray(story.body)?story.body:String(story.body||'').split(/\\n\\s*\\n/).filter(Boolean)).forEach(p=>addText('p',p,body));
+ loadArticleAds();
  if(story.author)addText('p','By '+story.author,body);
  if(Array.isArray(story.sources)&&story.sources.length){addText('h2','Sources',sources);const list=document.createElement('ul');story.sources.forEach(s=>{if(s.url&&/^https:\/\//i.test(s.url)){const li=document.createElement('li');const a=document.createElement('a');a.href=s.url;a.rel='noopener noreferrer';a.target='_blank';a.textContent=s.label||'Source';li.appendChild(a);list.appendChild(li);}});sources.appendChild(list);}
 }
