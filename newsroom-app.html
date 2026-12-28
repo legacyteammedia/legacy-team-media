@@ -164,7 +164,7 @@ main[id],section[id],article[id]{scroll-margin-top:92px}
 <div class="field full"><label for="storyBody">Article body *</label><textarea id="storyBody" required placeholder="Write the full report. Separate paragraphs with a blank line. Attribute quotes and include verified facts."></textarea></div>
 <div class="field full"><label for="storySources">Sources (one per line: label | https://source-link)</label><textarea id="storySources" style="min-height:90px" placeholder="Ghana Statistical Service | https://example.com/report"></textarea><div class="small">Record source links used for verification. Only HTTPS links are accepted.</div></div>
 <div class="field full"><label for="storyVideoUrl">Video link (YouTube, Vimeo or TikTok)</label><input id="storyVideoUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=..."><div class="small">Use a public HTTPS video link, or upload a video file below. Choose one method.</div></div>
-<div class="field full"><label for="storyVideoFile">Upload video file</label><input id="storyVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime"><div class="small">MP4, WEBM or MOV · Maximum 50 MB per video on the current free storage limit. Large videos should be compressed before upload.</div></div>\n<div class="field"><label for="storyImage">Featured photograph</label><input id="storyImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><img id="imagePreview" class="imagepreview hidden" alt="Selected story image preview"><div class="small">JPG, PNG, WEBP or GIF. Maximum 10 MB.</div></div>
+<div class="field full"><label for="storyVideoFile">Upload video file</label><input id="storyVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime"><div class="small">MP4, WEBM or MOV · Maximum 50 MB per video on the current free storage limit. Large videos should be compressed before upload.</div></div>\n<div class="field"><label for="storyImage">Featured photograph</label><input id="storyImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><img id="imagePreview" class="imagepreview hidden" alt="Selected story image preview"><div class="small">JPG, PNG, WEBP or GIF. Maximum 10 MB.</div></div>
 <div class="field"><label for="imageCredit">Image credit / caption</label><input id="imageCredit" maxlength="180" placeholder="Photographer / source / caption"></div>
 <div class="field full" id="sponsorshipFields"><label for="contentType">Content classification</label><select id="contentType"><option value="editorial">Independent editorial content</option><option value="sponsored">Sponsored content</option></select><div class="small">Only editors and administrators can classify a story as sponsored. Sponsored material must be clearly disclosed and reviewed before publication.</div></div>
 <div class="field" id="sponsorNameField"><label for="sponsorName">Sponsor / paying organisation</label><input id="sponsorName" maxlength="160" placeholder="Organisation funding this content"></div>
@@ -412,7 +412,7 @@ async function deleteCommunityComment(id){if(!confirm("Delete this reader commen
 $("refreshCommunity").addEventListener("click",loadCommunityComments);$("communityStatusFilter").addEventListener("change",loadCommunityComments);$("communitySearch").addEventListener("input",loadCommunityComments);$("refreshCommunity").addEventListener("click",loadCommentReports);
 
 async function loadAuditLog(){
- if(!["admin","editor"].includes(currentRole))return;
+ if(!["admin","editor","publisher"].includes(currentRole))return;
  const root=$("auditList");root.innerHTML='<div class="empty">Loading activity…</div>';
  const {data,error}=await supabase.from("newsroom_audit_log").select("id,actor_role,entity_type,entity_id,action,summary,details,created_at").order("created_at",{ascending:false}).limit(100);
  if(error){$("auditMessage").textContent="Could not load the activity log: "+error.message;$("auditMessage").className="notice error";root.innerHTML="";return;}
@@ -510,7 +510,7 @@ $("refreshCommercial").addEventListener("click",loadCommercialEnquiries);
 $("refreshAdCampaigns").addEventListener("click",loadAdCampaigns);
 $("adCreativeType").addEventListener("change",()=>{$("adMediaFile").accept=$("adCreativeType").value==="video"?"video/mp4,video/webm,video/quicktime":"image/jpeg,image/png,image/webp,image/gif";$("adMediaFile").value="";});
 $("adCampaignForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!["admin","editor"].includes(currentRole))return;
+ e.preventDefault();if(!["admin","editor","publisher"].includes(currentRole))return;
  const button=$("saveAdCampaign"),file=$("adMediaFile").files?.[0],type=$("adCreativeType").value,placements=[];
  if($("adPlacementHome").checked)placements.push("homepage");if($("adPlacementArticle").checked)placements.push("article");
  if(!file){message("adCampaignMessage","Choose a flyer/image or video to upload.","error");return;}
@@ -667,7 +667,8 @@ function renderStories(){
   if(!list.length){$("storyTable").innerHTML='<div class="empty">No stories match this view yet.</div>';return;}
   $("storyTable").innerHTML='<table class="table"><thead><tr><th>Headline</th><th>Submitted by</th><th>Category</th><th>Status</th><th>Publication / update time</th><th>Action</th></tr></thead><tbody>'+list.map(s=>{
     const reporterLocked=currentRole==="reporter"&&!["draft","needs_revision"].includes(s.status);
-    const action=reporterLocked?'<button class="btn light" type="button" disabled title="Submitted stories are locked until an editor returns them.">Under review</button>':'<button class="btn light" data-edit="'+safeText(s.id)+'" type="button">Open</button>';
+    const publisherLocked=currentRole==="publisher"&&s.author_id!==currentUser.id;
+    const action=reporterLocked?'<button class="btn light" type="button" disabled title="Submitted stories are locked until an editor returns them.">Under review</button>':publisherLocked?'<button class="btn light" type="button" disabled title="Publishers can edit stories they created.">View only</button>':'<button class="btn light" data-edit="'+safeText(s.id)+'" type="button">Open</button>';
     const author=s.byline||s.profiles?.display_name||"Newsroom staff";
     return '<tr><td><strong>'+safeText(s.title)+'</strong>'+(s.is_featured?' <span class="small">★ Featured</span>':'')+'</td><td>'+safeText(author)+'</td><td>'+safeText(s.categories?.name||"—")+'</td><td>'+statusPill(s.status)+'</td><td>'+safeText(dateLabel(s.status==="scheduled"?s.published_at:s.published_at||s.created_at))+'</td><td>'+action+'</td></tr>';
   }).join("")+'</tbody></table>';
