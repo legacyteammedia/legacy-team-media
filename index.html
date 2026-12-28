@@ -96,7 +96,7 @@ body{background:#fff;color:#101b35;font-family:Arial,Helvetica,sans-serif;letter
 .top-story h3{font-size:16px;line-height:1.2;margin:3px 0;color:#111b32}
 .top-story .story-time{font-size:11px;color:#53627c}
 .top-story-empty{padding:22px;color:#667085;font-size:13px}
-.latest-section{padding:12px 0 40px}
+.current-news-section{padding:12px 0 18px}.current-news-section .frontpage{padding:0}.current-news-note{font-size:12px;color:#64748b;font-weight:700}.latest-section{padding:12px 0 40px}
 .section-ribbon{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:2px solid #d9e0ec;margin-bottom:14px}
 .section-ribbon h2{margin:0;background:linear-gradient(100deg,#092e7b,#145de0);color:white;padding:9px 27px 9px 17px;font-size:22px;line-height:1.1;border-left:8px solid #efb900;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
 .section-ribbon a{font-size:13px;font-weight:900;color:#0b2a68}
@@ -116,7 +116,7 @@ footer{background:linear-gradient(115deg,#061b50,#092b70);border-top:5px solid #
 .foot p,.foot a{color:#e2e9f8}
 .foot .brand-logo{max-width:250px;width:100%;max-height:110px;background:transparent;padding:0}.footer-brand{display:block}
 @media(max-width:900px){.masthead-inner{min-height:110px}.masthead .brand-logo{width:300px}.main-nav nav a{padding:16px 11px;font-size:12px}.front-grid{grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);min-height:430px}.lead-story{min-height:430px}.top-story{grid-template-columns:95px 1fr;min-height:96px}.top-story img,.top-story .story-placeholder{width:95px;height:72px}.latest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.foot{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:620px){.masthead-inner{min-height:90px;gap:8px}.masthead .brand-logo{width:min(245px,62vw);max-height:84px}.masthead-right{display:none}.menu-toggle{display:block;background:#082b72;color:#fff;border:0;border-radius:7px;padding:10px}.main-nav .nav{min-height:0;display:block}.home-icon{display:none}.main-nav nav{display:none}.main-nav nav.open{display:flex;position:absolute;top:0;left:0;right:0;z-index:10;background:#061b50;flex-direction:column;align-items:stretch;padding:8px 4%;box-shadow:0 12px 22px #061b5040}.main-nav nav.open a{border-right:0;border-bottom:1px solid #ffffff25;padding:12px}.frontpage{padding-top:12px}.front-grid{grid-template-columns:1fr;gap:12px}.lead-story{min-height:360px}.lead-overlay{padding:18px}.lead-story h1{font-size:34px}.lead-story p{font-size:14px}.top-stories h2{font-size:19px}.top-story{grid-template-columns:100px 1fr;min-height:91px}.top-story img,.top-story .story-placeholder{width:100px;height:70px}.top-story h3{font-size:14px}.latest-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.latest-grid .placeholder{height:105px}.latest-grid .body h3{font-size:14px}.section-ribbon h2{font-size:18px}.section-ribbon a{font-size:11px}.foot{grid-template-columns:1fr 1fr;gap:15px}.foot>div:first-child{grid-column:1/-1}}
+@media(max-width:620px){.current-news-section{padding-top:8px}.current-news-note{font-size:10px}.masthead-inner{min-height:90px;gap:8px}.masthead .brand-logo{width:min(245px,62vw);max-height:84px}.masthead-right{display:none}.menu-toggle{display:block;background:#082b72;color:#fff;border:0;border-radius:7px;padding:10px}.main-nav .nav{min-height:0;display:block}.home-icon{display:none}.main-nav nav{display:none}.main-nav nav.open{display:flex;position:absolute;top:0;left:0;right:0;z-index:10;background:#061b50;flex-direction:column;align-items:stretch;padding:8px 4%;box-shadow:0 12px 22px #061b5040}.main-nav nav.open a{border-right:0;border-bottom:1px solid #ffffff25;padding:12px}.frontpage{padding-top:12px}.front-grid{grid-template-columns:1fr;gap:12px}.lead-story{min-height:360px}.lead-overlay{padding:18px}.lead-story h1{font-size:34px}.lead-story p{font-size:14px}.top-stories h2{font-size:19px}.top-story{grid-template-columns:100px 1fr;min-height:91px}.top-story img,.top-story .story-placeholder{width:100px;height:70px}.top-story h3{font-size:14px}.latest-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.latest-grid .placeholder{height:105px}.latest-grid .body h3{font-size:14px}.section-ribbon h2{font-size:18px}.section-ribbon a{font-size:11px}.foot{grid-template-columns:1fr 1fr;gap:15px}.foot>div:first-child{grid-column:1/-1}}
 
 
 /* Reader account and category preferences */
@@ -230,14 +230,16 @@ main[id],section[id],article[id]{scroll-margin-top:96px}
 <div class="search-tools"><input id="search" class="search" type="search" placeholder="Search headlines, topics and story text…" aria-label="Search headlines, topics and story text"><button type="button" id="clearSearch" class="clear-search" hidden>Clear search</button></div>
 <p id="searchStatus" class="muted" aria-live="polite" style="font-size:13px;margin:10px 0">Loading the latest reports…</p>
 </section>
+<section class="current-news-section" aria-label="Current news"><div class="wrap">
+<div class="section-ribbon"><h2>CURRENT NEWS</h2><span class="current-news-note">The latest published report</span></div>
+<div class="frontpage"><div class="front-grid">
+<article class="lead-story" id="leadStory"><div class="lead-image"></div><div class="lead-overlay"><span class="lead-featured-label" hidden>CURRENT NEWS</span><span class="lead-category">LEGACY NEWS</span><h1>Stories that matter. Voices that count.</h1><p>Independent reporting and perspectives from Ghana, Africa and the world.</p><a class="lead-button" href="#latest">Read current story →</a></div></article>
+<aside class="top-stories"><h2>TOP STORIES</h2><div id="topStories"><div class="top-story-empty">Our latest headlines will appear here.</div></div></aside>
+</div></div></section>
 <section id="latest" class="latest-section"><div class="wrap">
 <div class="section-ribbon"><h2>LATEST NEWS</h2><a href="#categories">Browse categories ↑</a></div>
 <div class="grid latest-grid" id="storyGrid"><div class="empty">Loading the latest news…</div></div>
 <div class="community-invite" style="margin:22px 0 0"><div><strong>Join the Legacy reader community</strong><p>Create a free reader account to follow your favourite topics and manage your reading interests. News remains open to everyone.</p></div><a class="btn" href="account.html">Join the community →</a></div>
-</div></section>
-<section class="frontpage wrap" aria-label="Featured and top news"><div class="front-grid">
-<article class="lead-story" id="leadStory"><div class="lead-image"></div><div class="lead-overlay"><span class="lead-featured-label" hidden>★ EDITOR’S PICK</span><span class="lead-category">LEGACY NEWS</span><h1>Stories that matter. Voices that count.</h1><p>Independent reporting and perspectives from Ghana, Africa and the world.</p><a class="lead-button" href="#latest">Explore the latest news →</a></div></article>
-<aside class="top-stories"><h2>TOP STORIES</h2><div id="topStories"><div class="top-story-empty">Our latest headlines will appear here.</div></div></aside>
 </div></section>
 <section aria-label="Advertisement" style="padding:18px 0 0"><div class="wrap"><div class="adslot"><strong>ADVERTISEMENT</strong>Advertising placement — available to approved partners. No third-party ads are active yet.</div></div></section>
 <section id="monetize"><div class="wrap"><div class="head"><div class="kicker" style="color:var(--blue)">Grow with Legacy</div><h2>News for everyone. More depth for members.</h2><p class="muted">Our business model is designed to keep essential reporting accessible while creating sustainable ways for readers and partners to support independent journalism.</p></div><div class="revenueGrid"><article class="revenueCard"><div class="eyebrow">For advertisers</div><h3>Reach an engaged audience</h3><p>Display placements, clearly labelled sponsored stories and brand campaigns for businesses in Ghana and abroad.</p><a class="btn" href="advertising.html">View advertising rates</a></article><article class="revenueCard"><div class="eyebrow">For readers</div><h3>Free news, optional premium</h3><p>Core news remains free. A future membership will offer selected investigations, in-depth analysis and exclusive reports.</p><span class="meta">Membership launch details to follow</span></article><article class="revenueCard"><div class="eyebrow">For partners</div><h3>Work with our newsroom</h3><p>Explore sponsored content, editorial partnerships and media campaigns. Paid placements will always be identified transparently.</p><a class="btn" href="#contact">Discuss a partnership</a></article></div><p class="sponsorNote">Editorial independence comes first. Advertising and sponsorship do not buy favourable coverage. Sponsored material will be labelled.</p></div></section>
@@ -282,10 +284,10 @@ function render(){
  status.textContent=items.length+" stor"+(items.length===1?"y":"ies")+" found"+(active!=="All"?" in "+(active==="Saved"?"your saved stories":active):"")+(q?' for “'+document.getElementById("search").value.trim()+'”':"")+".";
  const lead=document.getElementById("leadStory"),top=document.getElementById("topStories");
  if(items.length){
-  const s=items.find(x=>x.featured===true)||items[0];
+  const s=items[0];
   const topItems=items.filter(x=>x!==s).sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)).slice(0,4);
   const featuredDisplay=[s,...topItems];
-  lead.querySelector(".lead-featured-label").hidden=!s.featured;
+  lead.querySelector(".lead-featured-label").textContent="CURRENT NEWS";lead.querySelector(".lead-featured-label").hidden=false;
   const img=typeof s.image==="string"&&/^https:\/\//i.test(s.image)?s.image:"";
   const leadImg=lead.querySelector(".lead-image");
   leadImg.style.backgroundImage=img?'linear-gradient(0deg,#06142de8 0%,#06142d55 42%,transparent 72%),url("'+escapeHtml(img)+'")':'linear-gradient(135deg,#092b65,#07172e)';
@@ -303,7 +305,7 @@ function render(){
   lead.querySelector(".lead-button").href="#categories";
   top.innerHTML='<div class="top-story-empty">Our newsroom is preparing its first reports. Published headlines will appear here.</div>';
  }
- const latest=items;
+ const latest=items.filter(x=>x!==items[0]);
  grid.innerHTML=latest.length?latest.map(s=>{
   const img=typeof s.image==="string"&&/^https:\/\//i.test(s.image)?'<img src="'+escapeHtml(s.image)+'" alt="'+escapeHtml(s.title||"News photograph")+'" loading="lazy">':"✦";
   const sponsored=s.contentType==="sponsored"?'<span class="meta" style="display:inline-block;background:#fff2cc;color:#704d00;padding:4px 7px;border-radius:4px;font-weight:800">SPONSORED</span>':"";
@@ -360,9 +362,9 @@ async function loadFeed(){
  try{
   const {data,error}=await supabase.from("articles").select("id,slug,title,excerpt,body,status,is_featured,published_at,cover_image_url,byline,image_credit,sources,content_type,categories(name)").eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(60);
   if(error)throw error;
-  const live=(data||[]).map(a=>({id:a.id,slug:a.slug,title:a.title,category:a.categories?.name||"News",date:a.published_at?new Date(a.published_at).toISOString().slice(0,10):"",summary:a.excerpt||"",body:(a.body||"").split(/\n\s*\n/).filter(Boolean),contentType:a.content_type||"editorial",featured:a.is_featured===true,author:a.byline||"Legacy Media Group",image:a.cover_image_url||"",imageCredit:a.image_credit||"",sources:Array.isArray(a.sources)?a.sources:[],published:true}));
+  const live=(data||[]).map(a=>({id:a.id,slug:a.slug,title:a.title,category:a.categories?.name||"News",date:a.published_at?new Date(a.published_at).toISOString().slice(0,10):"",summary:a.excerpt||"",body:(a.body||"").split(/\n\s*\n/).filter(Boolean),contentType:a.content_type||"editorial",featured:a.is_featured===true,author:a.byline||"Legacy Media Group",image:a.cover_image_url||"",imageCredit:a.image_credit||"",sources:Array.isArray(a.sources)?a.sources:[],published:true,publishedAt:a.published_at||""}));
   const response=await fetch("stories.json");const staticStories=response.ok?await response.json():[];
-  const combined=[...live,...(Array.isArray(staticStories)?staticStories.filter(x=>x.published===true).map(x=>({...x,featured:x.featured===true})):[])];const seen=new Set();stories=combined.filter(item=>{const key=item.slug||item.id;if(!key||seen.has(key))return false;seen.add(key);return true;});
+  const combined=[...live,...(Array.isArray(staticStories)?staticStories.filter(x=>x.published===true).map(x=>({...x,featured:x.featured===true})):[])];const seenIds=new Set(),seenTitles=new Set();stories=combined.filter(item=>{const id=String(item.slug||item.id||"").trim().toLowerCase();const title=String(item.title||"").trim().toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if((!id&&!title)||(id&&seenIds.has(id))||(title&&seenTitles.has(title)))return false;if(id)seenIds.add(id);if(title)seenTitles.add(title);return true;}).sort((a,b)=>new Date(b.publishedAt||b.date||0).getTime()-new Date(a.publishedAt||a.date||0).getTime());
  }catch(err){
   try{const response=await fetch("stories.json");stories=response.ok?await response.json():[];}catch(_){stories=[];}
  }
