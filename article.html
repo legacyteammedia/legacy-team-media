@@ -133,8 +133,8 @@ async function loadArticleAds(){
   const {data,error}=await supabase.from('display_ads').select('id,title,advertiser_name,creative_type,media_url,target_url,placements,is_house_ad').eq('status','active').contains('placements',['article']).lte('starts_at',now).or('ends_at.is.null,ends_at.gt.'+now).order('created_at',{ascending:true}).limit(10);
   if(error)throw error;
   const ads=data||[],paragraphs=Array.from(body.querySelectorAll(':scope > p'));
-  if(paragraphs.length<2)return;
-  const positions=paragraphs.length>7?[2,7]:[1];
+  if(paragraphs.length<1)return;
+  const positions=paragraphs.length>7?[2,7]:[Math.min(1,paragraphs.length-1)];
   positions.forEach((position,index)=>{
    const ad=ads.length?ads[index%ads.length]:null;
    const slot=document.createElement('aside');slot.className='article-ad-slot';slot.setAttribute('aria-label','Advertisement');
