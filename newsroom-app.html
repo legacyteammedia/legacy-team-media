@@ -199,7 +199,7 @@ main[id],section[id],article[id]{scroll-margin-top:92px}
 <form id="inviteTeamForm" class="editorgrid">
 <div class="field"><label for="teamName">Contributor name</label><input id="teamName" maxlength="100" placeholder="Full name"></div>
 <div class="field"><label for="teamEmail">Email address *</label><input id="teamEmail" type="email" required placeholder="name@example.com"></div>
-<div class="field"><label for="teamRole">Newsroom role</label><select id="teamRole"><option value="reporter">Reporter</option><option value="editor">Editor</option></select></div>
+<div class="field"><label for="teamRole">Newsroom role</label><select id="teamRole"><option value="reporter">Reporter</option><option value="publisher">Newsroom Publisher</option><option value="editor">Editor</option></select></div>
 <div class="field" style="align-self:end"><button class="btn" id="inviteTeamButton" type="submit">Invite contributor</button></div>
 </form>
 <div class="notice" style="margin-top:10px">New contributors receive an email invitation. If the email already belongs to an existing account, no new invitation is sent; that person should sign in with their existing credentials. Unverified existing accounts must complete their email confirmation first.</div>
@@ -319,17 +319,18 @@ function slugify(text){return text.toLowerCase().normalize("NFKD").replace(/[\u0
 function dateLabel(value){if(!value)return "—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString();}
 function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function statusPill(s){return '<span class="status '+safeText(s)+'">'+safeText(s)+'</span>';}
-function roleCanPublish(){return currentRole==="admin"||currentRole==="editor";}
+function roleLabel(role){return role==="admin"?"Administrator":role==="editor"?"Editor":role==="reporter"?"Reporter":role==="publisher"?"Newsroom Publisher":role||"Not assigned";}
+function roleCanPublish(){return currentRole==="admin"||currentRole==="editor"||currentRole==="publisher";}
 function setTab(tab){
  const common=["stories","write","account","notifications"];
  const staff=["applications","commercial","advertising","analytics","audit","community"];
- const allowed=currentRole==="admin"?[...common,...staff,"team","revenue"]:currentRole==="editor"?[...common,...staff]:currentRole==="reporter"?common:[];
+ const allowed=currentRole==="admin"?[...common,...staff,"team","revenue"]:currentRole==="editor"?[...common,...staff]:currentRole==="publisher"?[...common,"advertising"]:currentRole==="reporter"?common:[];
  if(!allowed.includes(tab))return;
  ["stories","write","account","team","applications","commercial","advertising","revenue","analytics","audit","community","notifications"].forEach(t=>{$(t+"Tab").classList.toggle("hidden",t!==tab);const nav=document.querySelector('[data-tab="'+t+'"]');if(nav)nav.classList.toggle("active",t===tab);});
  if(tab==="team"&&currentRole==="admin")loadTeam();
  if(tab==="revenue"&&currentRole==="admin")loadRevenueDashboard();
  if(tab==="commercial"&&(currentRole==="admin"||currentRole==="editor"))loadCommercialEnquiries();
- if(tab==="advertising"&&(currentRole==="admin"||currentRole==="editor"))loadAdCampaigns();
+ if(tab==="advertising"&&(currentRole==="admin"||currentRole==="editor"||currentRole==="publisher"))loadAdCampaigns();
  if(tab==="applications"&&(currentRole==="admin"||currentRole==="editor"))loadApplications();
  if(tab==="analytics"&&(currentRole==="admin"||currentRole==="editor")){loadAnalytics();loadAudienceAnalytics();}
  if(tab==="audit"&&(currentRole==="admin"||currentRole==="editor"))loadAuditLog();
@@ -442,7 +443,7 @@ async function loadCommercialEnquiries(){
 
 
 async function loadAdCampaigns(){
- if(!["admin","editor"].includes(currentRole))return;
+ if(!["admin","editor","publisher"].includes(currentRole))return;
  const root=$("adCampaignList");root.innerHTML='<div class="empty">Loading advertisements…</div>';
  const {data,error}=await supabase.from("display_ads").select("id,title,advertiser_name,creative_type,placements,is_house_ad,status,starts_at,ends_at,created_at").order("created_at",{ascending:false}).limit(100);
  if(error){root.innerHTML='<div class="empty">Could not load advertisements: '+safeText(error.message)+'</div>';return;}
@@ -600,9 +601,9 @@ async function loadTeam(){
  const users=data.users||[];
  if(!users.length){$("teamTable").innerHTML='<div class="empty">No team accounts found yet. Invite your first reporter or editor above.</div>';return;}
  $("teamTable").innerHTML='<table class="table"><thead><tr><th>Contributor</th><th>Role</th><th>Last sign-in</th><th>Account</th><th>Update role</th></tr></thead><tbody>'+users.map(u=>{
-  const role=u.role==="admin"?"admin":u.role==="editor"?"editor":u.role==="reporter"?"reporter":"unassigned";
+  const role=["admin","editor","reporter","publisher"].includes(u.role)?u.role:"unassigned";
   const locked=role==="admin"||u.id===currentUser.id;
-  return '<tr><td><strong>'+safeText(u.display_name||u.email||"Contributor")+'</strong><div class="small">'+safeText(u.email)+'</div></td><td>'+statusPill(role)+'</td><td>'+safeText(u.last_sign_in_at?dateLabel(u.last_sign_in_at):"Not signed in")+'</td><td>'+(u.email_confirmed?'<span class="small">Verified</span>':'<span class="small">Awaiting verification</span>')+'</td><td>'+(locked?'<span class="small">Protected</span>':'<div class="row"><select data-role-select="'+safeText(u.id)+'"><option value="reporter" '+(role==="reporter"?"selected":"")+'>Reporter</option><option value="editor" '+(role==="editor"?"selected":"")+'>Editor</option></select><button class="btn light" data-role-save="'+safeText(u.id)+'" type="button">Save</button></div>')+'</td></tr>';
+  return '<tr><td><strong>'+safeText(u.display_name||u.email||"Contributor")+'</strong><div class="small">'+safeText(u.email)+'</div></td><td>'+statusPill(roleLabel(role))+'</td><td>'+safeText(u.last_sign_in_at?dateLabel(u.last_sign_in_at):"Not signed in")+'</td><td>'+(u.email_confirmed?'<span class="small">Verified</span>':'<span class="small">Awaiting verification</span>')+'</td><td>'+(locked?'<span class="small">Protected</span>':'<div class="row"><select data-role-select="'+safeText(u.id)+'"><option value="reporter" '+(role==="reporter"?"selected":"")+'>Reporter</option><option value="publisher" '+(role==="publisher"?"selected":"")+'>Newsroom Publisher</option><option value="editor" '+(role==="editor"?"selected":"")+'>Editor</option></select><button class="btn light" data-role-save="'+safeText(u.id)+'" type="button">Save</button></div>')+'</td></tr>';
  }).join("")+'</tbody></table>';
  $("teamTable").querySelectorAll("[data-role-save]").forEach(button=>button.addEventListener("click",async()=>{
   const id=button.dataset.roleSave,select=$("teamTable").querySelector('[data-role-select="'+CSS.escape(id)+'"]');
@@ -687,13 +688,13 @@ async function refreshSessionUser(){
  const {data,error}=await supabase.auth.getUser();if(error)throw error;
  currentUser=data.user;currentRole=currentUser?.app_metadata?.role||null;
  if(!currentUser){show("loginView");return;}
- $("identity").textContent=(currentUser.email||"")+(currentRole?" · "+currentRole:"");
- $("sideUser").textContent=(currentUser.email||"")+" · "+(currentRole||"pending role");
+ $("identity").textContent=(currentUser.email||"")+(currentRole?" · "+roleLabel(currentRole):"");
+ $("sideUser").textContent=(currentUser.email||"")+" · "+(currentRole?roleLabel(currentRole):"pending role");
  $("statAll").parentElement.querySelector("span").textContent=currentRole==="reporter"?"Your stories":"All newsroom stories";
  $("storiesTab").querySelector(".toolbar .small").textContent=currentRole==="reporter"?"Manage your drafts, submissions and stories returned for corrections.":"Review drafts, manage publication and edit reports.";
- $("accountEmail").value=currentUser.email||"";$("accountRole").value=currentRole||"Not assigned";$("profileDisplayName").value=currentUser.user_metadata?.display_name||"";$("profileBio").value=currentUser.user_metadata?.bio||"";
- if(currentRole==="admin"||currentRole==="editor"||currentRole==="reporter"){
-  show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");$("applicationsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("analyticsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("auditNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("communityNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("commercialNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("advertisingNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("revenueNav").classList.toggle("hidden",currentRole!=="admin");startNotificationUpdates();
+ $("accountEmail").value=currentUser.email||"";$("accountRole").value=roleLabel(currentRole);$("profileDisplayName").value=currentUser.user_metadata?.display_name||"";$("profileBio").value=currentUser.user_metadata?.bio||"";
+ if(currentRole==="admin"||currentRole==="editor"||currentRole==="reporter"||currentRole==="publisher"){
+  show("appView");$("teamNav").classList.toggle("hidden",currentRole!=="admin");$("applicationsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("analyticsNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("auditNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("communityNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("commercialNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"));$("advertisingNav").classList.toggle("hidden",!(currentRole==="admin"||currentRole==="editor"||currentRole==="publisher"));$("revenueNav").classList.toggle("hidden",currentRole!=="admin");startNotificationUpdates();
   try{await loadCategories();}catch(err){message("editorMessage","Your newsroom access is active, but categories could not load: "+(err.message||"Unknown error"),"error");}
   try{await loadStories();}catch(err){message("storiesMessage","Your newsroom access is active, but stories could not load: "+(err.message||"Unknown error"),"error");}
   await loadNotifications();const requested=new URLSearchParams(location.search);if(requested.get("tab")==="notifications")setTab("notifications");else if(requested.get("compose")==="post"||requested.get("compose")==="video"){clearEditor();setTab("write");if(requested.get("compose")==="video"){$("storyVideoUrl").focus();}}else setTab("stories");
