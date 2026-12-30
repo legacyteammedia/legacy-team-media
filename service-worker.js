@@ -1,4 +1,4 @@
-const CACHE_NAME = "legacy-media-pwa-v5"; // refreshed circular Legacy Media app identity
+const CACHE_NAME = "legacy-media-pwa-v6"; // refreshed circular Legacy Media app identity
 const BASE_PATH = new URL("./", self.registration.scope).pathname;
 const APP_SHELL = [
   BASE_PATH,
