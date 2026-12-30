@@ -295,6 +295,18 @@ main[id],section[id],article[id]{scroll-margin-top:92px}
 <div class="toolbar"><div><h3 style="margin:0">Recent visitor activity</h3><div class="small">Names appear only when a visitor is signed in and has chosen a display name. Anonymous visitors are shown by a short session reference.</div></div><button class="btn light" id="refreshVisitorActivity" type="button">Refresh visitors</button></div>
 <div id="audienceRecentVisitors" class="tablewrap"><div class="small">Loading visitor activity…</div></div>
 </div>
+<div class="analytics-panel" style="margin-top:16px">
+<h3>Campaign link generator</h3>
+<p class="small">Create a tagged link for each TikTok, Facebook, WhatsApp or Google promotion. Use a different content label for each post so you can compare which posts bring readers.</p>
+<div class="editorgrid">
+<div class="field"><label for="campaignSource">Traffic source</label><select id="campaignSource"><option value="tiktok">TikTok</option><option value="facebook">Facebook</option><option value="whatsapp">WhatsApp</option><option value="google">Google</option><option value="x">X</option><option value="youtube">YouTube</option><option value="other">Other</option></select></div>
+<div class="field"><label for="campaignMedium">Medium</label><select id="campaignMedium"><option value="social">Social</option><option value="messaging">Messaging</option><option value="search">Search</option><option value="video">Video</option><option value="referral">Referral</option></select></div>
+<div class="field"><label for="campaignName">Campaign name</label><input id="campaignName" type="text" maxlength="80" placeholder="e.g. academics_news"></div>
+<div class="field"><label for="campaignContent">Post identifier</label><input id="campaignContent" type="text" maxlength="80" placeholder="e.g. ucmas_post_1"></div>
+<div class="field full"><label for="campaignLinkOutput">Tracking link</label><input id="campaignLinkOutput" type="text" readonly value="Choose campaign details, then generate a link."></div>
+<div class="field full"><div class="row"><button class="btn" id="generateCampaignLink" type="button">Generate tracking link</button><button class="btn light" id="copyCampaignLink" type="button" disabled>Copy link</button></div><div class="small" id="campaignLinkMessage" aria-live="polite">The generated link points to the public Legacy Media Group homepage.</div></div>
+</div>
+</div>
 <div class="analytics-note" id="audienceAnalyticsNote">Visitor names appear only when voluntarily supplied through a signed-in account. Older visits cannot be identified retrospectively and are excluded from the new classified traffic totals. No email addresses or IP addresses are collected.</div>
 </section>
 </div>
@@ -671,6 +683,20 @@ async function loadApplications(){
 $("refreshApplications").addEventListener("click",loadApplications);
 $("refreshAnalytics").addEventListener("click",()=>{loadAnalytics();loadAudienceAnalytics();});
 $("refreshVisitorActivity").addEventListener("click",loadAudienceAnalytics);
+$("generateCampaignLink").addEventListener("click",()=>{
+ const slug=value=>String(value||"").trim().toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,80);
+ const source=$("campaignSource").value,medium=$("campaignMedium").value,campaign=slug($("campaignName").value),content=slug($("campaignContent").value);
+ if(!campaign||!content){$("campaignLinkMessage").textContent="Enter a campaign name and a post identifier before generating the link.";$("campaignLinkMessage").style.color="var(--red)";return;}
+ const url=new URL("https://legacyteammedia.github.io/legacy-team-media/");
+ url.searchParams.set("utm_source",source);url.searchParams.set("utm_medium",medium);url.searchParams.set("utm_campaign",campaign);url.searchParams.set("utm_content",content);
+ $("campaignLinkOutput").value=url.toString();$("copyCampaignLink").disabled=false;$("campaignLinkMessage").textContent="Tracking link generated. Copy it into the matching social post or message.";$("campaignLinkMessage").style.color="var(--green)";
+});
+$("copyCampaignLink").addEventListener("click",async()=>{
+ const value=$("campaignLinkOutput").value;if(!value||$("copyCampaignLink").disabled)return;
+ try{await navigator.clipboard.writeText(value);$("campaignLinkMessage").textContent="Link copied. Paste it into your social post.";}
+ catch(e){$("campaignLinkOutput").focus();$("campaignLinkOutput").select();$("campaignLinkMessage").textContent="Select the link above and copy it manually.";}
+});
+
 $("markAllNotifications").addEventListener("click",async()=>{const {error}=await supabase.from("newsroom_notifications").update({read_at:new Date().toISOString()}).is("read_at",null);if(error){$("notificationsMessage").textContent=error.message;$("notificationsMessage").className="notice error";return;}await loadNotifications();});
 $("applicationStatusFilter").addEventListener("change",loadApplications);
 
