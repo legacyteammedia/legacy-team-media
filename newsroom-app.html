@@ -295,7 +295,7 @@ main[id],section[id],article[id]{scroll-margin-top:92px}
 <div class="toolbar"><div><h3 style="margin:0">Recent visitor activity</h3><div class="small">Names appear only when a visitor is signed in and has chosen a display name. Anonymous visitors are shown by a short session reference.</div></div><button class="btn light" id="refreshVisitorActivity" type="button">Refresh visitors</button></div>
 <div id="audienceRecentVisitors" class="tablewrap"><div class="small">Loading visitor activity…</div></div>
 </div>
-<div class="analytics-note" id="audienceAnalyticsNote">Visitor names are shown only when voluntarily supplied through a signed-in account. No email addresses or IP addresses are collected.</div>
+<div class="analytics-note" id="audienceAnalyticsNote">Visitor names appear only when voluntarily supplied through a signed-in account. Older visits cannot be identified retrospectively and are excluded from the new classified traffic totals. No email addresses or IP addresses are collected.</div>
 </section>
 </div>
 </div>
@@ -575,7 +575,7 @@ async function loadAudienceAnalytics(){
    supabase.from("audience_30d_engagement_summary").select("total_actions,sessions").maybeSingle(),
    supabase.from("audience_30d_engagement_by_type").select("event_type,actions,sessions").order("actions",{ascending:false}),
    supabase.from("audience_page_views").select("id",{count:"exact",head:true}).gte("created_at",cutoff.toISOString()).eq("is_internal",true),
-   supabase.from("audience_page_views").select("created_at,visitor_name,visitor_session_id,user_id,is_internal,page_path,source,campaign,campaign_content").order("created_at",{ascending:false}).limit(40)
+   supabase.from("audience_page_views").select("created_at,visitor_name,visitor_session_id,user_id,is_internal,identity_classified,page_path,source,campaign,campaign_content").order("created_at",{ascending:false}).limit(40)
   ]);
   const failure=summaryResult.error||dailyResult.error||pagesResult.error||refResult.error||engagementSummaryResult.error||engagementTypesResult.error||internalCountResult.error||recentVisitorsResult.error;
   if(failure)throw failure;
@@ -591,8 +591,8 @@ async function loadAudienceAnalytics(){
   $("audienceInternalViews").textContent=Number(internalCountResult.count||0).toLocaleString();
   const recent=recentVisitorsResult.data||[];
   $("audienceRecentVisitors").innerHTML=recent.length?'<table class="table"><thead><tr><th>Visitor</th><th>Type</th><th>Source / campaign</th><th>Page</th><th>Visited</th></tr></thead><tbody>'+recent.map(row=>{
-    const visitor=row.is_internal?(row.visitor_name||"Newsroom team"):(row.visitor_name|| (row.user_id?"Signed-in reader":"Anonymous · "+String(row.visitor_session_id||"").slice(0,8)));
-    const type=row.is_internal?"Team visit":row.user_id?"Signed-in reader":"Anonymous visitor";
+    const visitor=!row.identity_classified?"Historical visit · identity not captured":row.is_internal?(row.visitor_name||"Newsroom team"):(row.visitor_name|| (row.user_id?"Signed-in reader":"Anonymous · "+String(row.visitor_session_id||"").slice(0,8)));
+    const type=!row.identity_classified?"Unclassified historical data":row.is_internal?"Team visit":row.user_id?"Signed-in reader":"Anonymous visitor";
     const source=[row.source||"Direct / unknown",row.campaign,row.campaign_content].filter(Boolean).join(" · ");
     return '<tr><td><strong>'+safeText(visitor)+'</strong><div class="small">'+(row.user_id?"Account visitor":"Session "+safeText(String(row.visitor_session_id||"").slice(0,8)))+'</div></td><td>'+safeText(type)+'</td><td>'+safeText(source)+'</td><td>'+safeText(row.page_path)+'</td><td>'+safeText(dateLabel(row.created_at))+'</td></tr>';
   }).join("")+'</tbody></table>':'<div class="small">No visitor activity recorded yet.</div>';
@@ -601,7 +601,7 @@ async function loadAudienceAnalytics(){
   $("audienceTopPages").innerHTML=pages.length?pages.map(row=>'<div><span>'+safeText(row.page_path)+'</span><strong>'+Number(row.page_views||0).toLocaleString()+'</strong></div>').join(""):'<div class="small">No page views yet.</div>';
   $("audienceReferrers").innerHTML=referrers.length?referrers.map(row=>'<div><span>'+safeText(row.referrer_host)+'</span><strong>'+Number(row.visits||0).toLocaleString()+'</strong></div>').join(""):'<div class="small">No referral data yet.</div>';
   $("audienceShareBreakdown").innerHTML=engagementTypes.length?engagementTypes.map(row=>'<div><span>'+safeText(({share_whatsapp:"WhatsApp",share_facebook:"Facebook",share_x:"X",copy_link:"Link copied"})[row.event_type]||row.event_type)+'</span><strong>'+Number(row.actions||0).toLocaleString()+'</strong></div>').join(""):'<div class="small">No share actions recorded yet.</div>';
-  $("audienceAnalyticsNote").textContent="Last 30 days. External readership excludes signed-in newsroom administrators, editors, reporters and publishers. Their page views are counted separately as team visits. A visitor's display name appears only if they sign in and voluntarily set a display name; anonymous visitors are represented by a session reference. We do not collect email addresses or IP addresses. Campaign source, medium, campaign and post tags are recorded when UTM links are used.";
+  $("audienceAnalyticsNote").textContent="Last 30 days. External readership excludes signed-in newsroom administrators, editors, reporters and publishers. Their page views are counted separately as team visits. A visitor's display name appears only if they sign in and voluntarily set a display name; anonymous visitors are represented by a session reference. Older records are marked unclassified and excluded from classified totals because their identity cannot be reconstructed. We do not collect email addresses or IP addresses. Campaign source, medium, campaign and post tags are recorded when UTM links are used.";
  }catch(error){
   $("audienceAnalyticsNote").textContent="Audience analytics could not be loaded: "+(error.message||"Please retry.");
   $("audienceTrend").innerHTML=$("audienceTopPages").innerHTML=$("audienceReferrers").innerHTML=$("audienceShareBreakdown").innerHTML='<div class="small">Audience data is temporarily unavailable.</div>';
