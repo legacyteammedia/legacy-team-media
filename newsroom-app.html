@@ -776,6 +776,20 @@ $("newStory").addEventListener("click",()=>{clearEditor();setTab("write");});
 $("cancelEdit").addEventListener("click",()=>setTab("stories"));
 $("resetArticle").addEventListener("click",clearEditor);
 $("filterSearch").addEventListener("input",renderStories);$("statusFilter").addEventListener("change",renderStories);$("reviewQueueButton").addEventListener("click",()=>{$("statusFilter").value="in_review";renderStories();});
+async function optimizeNewsImage(file){
+ if(!file||!file.type.startsWith("image/")||file.type==="image/gif")return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const maxDimension=1440,scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
+  const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+  const context=canvas.getContext("2d");if(!context){bitmap.close?.();return file;}
+  context.drawImage(bitmap,0,0,width,height);bitmap.close?.();
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.78));
+  if(!blob||blob.size>=file.size)return file;
+  return new File([blob],(file.name.replace(/\.[^.]+$/,"")||"news-photo")+".webp",{type:"image/webp",lastModified:Date.now()});
+ }catch(_){return file;}
+}
 $("storyImage").addEventListener("change",()=>{
  const f=$("storyImage").files?.[0];if(!f){$("imagePreview").classList.add("hidden");return;}
  if(f.size>10*1024*1024){message("editorMessage","Image exceeds the 10 MB limit.","error");$("storyImage").value="";return;}
@@ -795,9 +809,10 @@ $("articleForm").addEventListener("submit",async e=>{
   const file=$("storyImage").files?.[0];
   if(file){
    if(file.size>10*1024*1024)throw new Error("Image exceeds the 10 MB limit.");
-   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+   const uploadFile=await optimizeNewsImage(file);
+   const ext=(uploadFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
    const path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
-   const {error:uploadError}=await supabase.storage.from("news-media").upload(path,file,{contentType:file.type,upsert:false});
+   const {error:uploadError}=await supabase.storage.from("news-media").upload(path,uploadFile,{contentType:uploadFile.type,upsert:false});
    if(uploadError)throw uploadError;
    imageUrl=supabase.storage.from("news-media").getPublicUrl(path).data.publicUrl;
   }
