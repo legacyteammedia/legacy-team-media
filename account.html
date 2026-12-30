@@ -61,10 +61,11 @@ async function refreshPushControls(){
   pushButton.dataset.subscribed=subscription?"true":"false";
   pushStatus.textContent=subscription?"This device is subscribed to Legacy Media alerts.":"Alerts are currently off on this device.";
   pushButton.disabled=false;
- }catch(error){pushButton.textContent="Notification settings unavailable";pushStatus.textContent="Could not check notification settings. Please try again later.";}
+ }catch(error){pushPublicKey=null;pushButton.disabled=false;pushButton.textContent="Retry notification settings";pushStatus.textContent="Could not load notification settings: "+(error?.message||"connection error")+". Tap the button to retry."; }
 }
 pushButton.addEventListener("click",async()=>{
  if(!user)return;
+ if(!pushPublicKey){await refreshPushControls();return;}
  pushButton.disabled=true;
  try{
   const registration=await navigator.serviceWorker.ready;
