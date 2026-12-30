@@ -42,7 +42,7 @@ async function getVisitorContext() {
 
 async function recordPageView() {
   try {
-    const path = (location.pathname.replace(/\\/+$/, "") || "/").slice(0, 180);
+    const path = (location.pathname.replace(/\/+$/, "") || "/").slice(0, 180);
     const debounceKey = "legacy_media_viewed_" + path;
     const now = Date.now();
     const previous = Number(sessionStorage.getItem(debounceKey) || 0);
@@ -90,7 +90,7 @@ recordPageView();
 async function recordEngagement(eventType) {
   try {
     const visitor = await getVisitorContext();
-    const path = (location.pathname.replace(/\\/+$/, "") || "/").slice(0, 180);
+    const path = (location.pathname.replace(/\/+$/, "") || "/").slice(0, 180);
     await supabase.from("audience_engagement_events").insert({
       visitor_session_id: getSessionId(),
       identity_classified: true,
