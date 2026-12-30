@@ -66,6 +66,7 @@ async function recordPageView() {
 
     const { error } = await supabase.from("audience_page_views").insert({
       visitor_session_id: getSessionId(),
+      identity_classified: true,
       page_path: path,
       referrer_host: referrerHost,
       user_id: visitor.user_id,
@@ -92,6 +93,7 @@ async function recordEngagement(eventType) {
     const path = (location.pathname.replace(/\\/+$/, "") || "/").slice(0, 180);
     await supabase.from("audience_engagement_events").insert({
       visitor_session_id: getSessionId(),
+      identity_classified: true,
       page_path: path,
       event_type: eventType,
       is_internal: visitor.is_internal
