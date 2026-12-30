@@ -278,11 +278,12 @@ main[id],section[id],article[id]{scroll-margin-top:92px}
 <div class="analytics-note" id="analyticsNote">Editorial output metrics are based on newsroom article records.</div>
 <div class="analytics-note" style="margin-top:28px">Audience analytics · 30 days</div>
 <div class="analytics-grid">
-<div class="analytics-card"><span>Page views · 30 days</span><strong id="audienceViews">—</strong></div>
-<div class="analytics-card"><span>Sessions · 30 days</span><strong id="audienceSessions">—</strong></div>
-<div class="analytics-card"><span>Views today</span><strong id="audienceToday">—</strong></div>
+<div class="analytics-card"><span>External page views · 30 days</span><strong id="audienceViews">—</strong></div>
+<div class="analytics-card"><span>External sessions · 30 days</span><strong id="audienceSessions">—</strong></div>
+<div class="analytics-card"><span>External views today</span><strong id="audienceToday">—</strong></div>
 <div class="analytics-card"><span>Pages visited</span><strong id="audiencePagesCount">—</strong></div>
 <div class="analytics-card"><span>Share actions · 30 days</span><strong id="audienceShares">—</strong></div>
+<div class="analytics-card"><span>Team visits · 30 days</span><strong id="audienceInternalViews">—</strong></div>
 </div>
 <div class="analytics-layout">
 <div class="analytics-panel"><h3>Daily readership activity</h3><div id="audienceTrend" class="analytics-list"><div class="small">Loading…</div></div></div>
@@ -290,7 +291,11 @@ main[id],section[id],article[id]{scroll-margin-top:92px}
 <div class="analytics-panel"><h3>Referral sources · 30 days</h3><div id="audienceReferrers" class="analytics-list"><div class="small">Loading…</div></div></div>
 <div class="analytics-panel"><h3>Story sharing · 30 days</h3><div id="audienceShareBreakdown" class="analytics-list"><div class="small">Loading…</div></div></div>
 </div>
-<div class="analytics-note" id="audienceAnalyticsNote">Audience tracking is being prepared.</div>
+<div class="analytics-panel" style="margin-top:16px">
+<div class="toolbar"><div><h3 style="margin:0">Recent visitor activity</h3><div class="small">Names appear only when a visitor is signed in and has chosen a display name. Anonymous visitors are shown by a short session reference.</div></div><button class="btn light" id="refreshVisitorActivity" type="button">Refresh visitors</button></div>
+<div id="audienceRecentVisitors" class="tablewrap"><div class="small">Loading visitor activity…</div></div>
+</div>
+<div class="analytics-note" id="audienceAnalyticsNote">Visitor names are shown only when voluntarily supplied through a signed-in account. No email addresses or IP addresses are collected.</div>
 </section>
 </div>
 </div>
@@ -557,20 +562,22 @@ async function loadAnalytics(){
 }
 
 async function loadAudienceAnalytics(){
- const ids=["audienceViews","audienceSessions","audienceToday","audiencePagesCount","audienceShares"];
+ const ids=["audienceViews","audienceSessions","audienceToday","audiencePagesCount","audienceShares","audienceInternalViews"];
  ids.forEach(id=>$(id).textContent="—");
  $("audienceTrend").innerHTML=$("audienceTopPages").innerHTML=$("audienceReferrers").innerHTML=$("audienceShareBreakdown").innerHTML='<div class="small">Loading…</div>';
  try{
   const now=new Date(),cutoff=new Date(now.getTime()-29*86400000),cutoffDate=cutoff.toISOString().slice(0,10),today=now.toISOString().slice(0,10);
-  const [summaryResult,dailyResult,pagesResult,refResult,engagementSummaryResult,engagementTypesResult]=await Promise.all([
+  const [summaryResult,dailyResult,pagesResult,refResult,engagementSummaryResult,engagementTypesResult,internalCountResult,recentVisitorsResult]=await Promise.all([
    supabase.from("audience_30d_summary").select("page_views,sessions,pages_visited").maybeSingle(),
    supabase.from("audience_daily_totals").select("visit_date,page_views,sessions").gte("visit_date",cutoffDate).order("visit_date",{ascending:true}).limit(40),
    supabase.from("audience_top_pages").select("page_path,page_views,sessions").order("page_views",{ascending:false}).limit(8),
    supabase.from("audience_referrer_totals").select("referrer_host,visits").order("visits",{ascending:false}).limit(8),
    supabase.from("audience_30d_engagement_summary").select("total_actions,sessions").maybeSingle(),
-   supabase.from("audience_30d_engagement_by_type").select("event_type,actions,sessions").order("actions",{ascending:false})
+   supabase.from("audience_30d_engagement_by_type").select("event_type,actions,sessions").order("actions",{ascending:false}),
+   supabase.from("audience_page_views").select("id",{count:"exact",head:true}).gte("created_at",cutoff.toISOString()).eq("is_internal",true),
+   supabase.from("audience_page_views").select("created_at,visitor_name,visitor_session_id,user_id,is_internal,page_path,source,campaign,campaign_content").order("created_at",{ascending:false}).limit(40)
   ]);
-  const failure=summaryResult.error||dailyResult.error||pagesResult.error||refResult.error||engagementSummaryResult.error||engagementTypesResult.error;
+  const failure=summaryResult.error||dailyResult.error||pagesResult.error||refResult.error||engagementSummaryResult.error||engagementTypesResult.error||internalCountResult.error||recentVisitorsResult.error;
   if(failure)throw failure;
   const summary=summaryResult.data||{page_views:0,sessions:0,pages_visited:0},engagementSummary=engagementSummaryResult.data||{total_actions:0},engagementTypes=engagementTypesResult.data||[],daily=dailyResult.data||[],pages=pagesResult.data||[],referrers=refResult.data||[];
   const totalViews=Number(summary.page_views||0);
@@ -581,12 +588,20 @@ async function loadAudienceAnalytics(){
   $("audienceToday").textContent=Number(todayRow?.page_views||0).toLocaleString();
   $("audiencePagesCount").textContent=Number(summary.pages_visited||0).toLocaleString();
   $("audienceShares").textContent=Number(engagementSummary.total_actions||0).toLocaleString();
+  $("audienceInternalViews").textContent=Number(internalCountResult.count||0).toLocaleString();
+  const recent=recentVisitorsResult.data||[];
+  $("audienceRecentVisitors").innerHTML=recent.length?'<table class="table"><thead><tr><th>Visitor</th><th>Type</th><th>Source / campaign</th><th>Page</th><th>Visited</th></tr></thead><tbody>'+recent.map(row=>{
+    const visitor=row.is_internal?(row.visitor_name||"Newsroom team"):(row.visitor_name|| (row.user_id?"Signed-in reader":"Anonymous · "+String(row.visitor_session_id||"").slice(0,8)));
+    const type=row.is_internal?"Team visit":row.user_id?"Signed-in reader":"Anonymous visitor";
+    const source=[row.source||"Direct / unknown",row.campaign,row.campaign_content].filter(Boolean).join(" · ");
+    return '<tr><td><strong>'+safeText(visitor)+'</strong><div class="small">'+(row.user_id?"Account visitor":"Session "+safeText(String(row.visitor_session_id||"").slice(0,8)))+'</div></td><td>'+safeText(type)+'</td><td>'+safeText(source)+'</td><td>'+safeText(row.page_path)+'</td><td>'+safeText(dateLabel(row.created_at))+'</td></tr>';
+  }).join("")+'</tbody></table>':'<div class="small">No visitor activity recorded yet.</div>';
   const max=Math.max(1,...daily.map(x=>Number(x.page_views||0)));
   $("audienceTrend").innerHTML=daily.length?daily.map(row=>{const label=new Date(String(row.visit_date).slice(0,10)+"T00:00:00Z").toLocaleDateString("en",{day:"numeric",month:"short"});return '<div class="bar-row"><span>'+safeText(label)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(Number(row.page_views||0)/max*100)+'%"></div></div><strong>'+Number(row.page_views||0)+'</strong></div>';}).join(""):'<div class="small">No readership activity recorded yet. Visit the public site to begin collecting page views.</div>';
   $("audienceTopPages").innerHTML=pages.length?pages.map(row=>'<div><span>'+safeText(row.page_path)+'</span><strong>'+Number(row.page_views||0).toLocaleString()+'</strong></div>').join(""):'<div class="small">No page views yet.</div>';
   $("audienceReferrers").innerHTML=referrers.length?referrers.map(row=>'<div><span>'+safeText(row.referrer_host)+'</span><strong>'+Number(row.visits||0).toLocaleString()+'</strong></div>').join(""):'<div class="small">No referral data yet.</div>';
   $("audienceShareBreakdown").innerHTML=engagementTypes.length?engagementTypes.map(row=>'<div><span>'+safeText(({share_whatsapp:"WhatsApp",share_facebook:"Facebook",share_x:"X",copy_link:"Link copied"})[row.event_type]||row.event_type)+'</span><strong>'+Number(row.actions||0).toLocaleString()+'</strong></div>').join(""):'<div class="small">No share actions recorded yet.</div>';
-  $("audienceAnalyticsNote").textContent="Last 30 days. Sessions are approximate browser-tab sessions, not verified individual people. Page views are debounced for 30 seconds per page and session. Only page paths, external referrer hostnames and share-button actions are recorded; no names, emails, full referrer URLs, IP addresses or article query parameters are stored in these analytics tables.";
+  $("audienceAnalyticsNote").textContent="Last 30 days. External readership excludes signed-in newsroom administrators, editors, reporters and publishers. Their page views are counted separately as team visits. A visitor's display name appears only if they sign in and voluntarily set a display name; anonymous visitors are represented by a session reference. We do not collect email addresses or IP addresses. Campaign source, medium, campaign and post tags are recorded when UTM links are used.";
  }catch(error){
   $("audienceAnalyticsNote").textContent="Audience analytics could not be loaded: "+(error.message||"Please retry.");
   $("audienceTrend").innerHTML=$("audienceTopPages").innerHTML=$("audienceReferrers").innerHTML=$("audienceShareBreakdown").innerHTML='<div class="small">Audience data is temporarily unavailable.</div>';
@@ -654,7 +669,8 @@ async function loadApplications(){
  }));
 }
 $("refreshApplications").addEventListener("click",loadApplications);
-$("refreshAnalytics").addEventListener("click",loadAnalytics);
+$("refreshAnalytics").addEventListener("click",()=>{loadAnalytics();loadAudienceAnalytics();});
+$("refreshVisitorActivity").addEventListener("click",loadAudienceAnalytics);
 $("markAllNotifications").addEventListener("click",async()=>{const {error}=await supabase.from("newsroom_notifications").update({read_at:new Date().toISOString()}).is("read_at",null);if(error){$("notificationsMessage").textContent=error.message;$("notificationsMessage").className="notice error";return;}await loadNotifications();});
 $("applicationStatusFilter").addEventListener("change",loadApplications);
 
