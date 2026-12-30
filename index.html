@@ -334,7 +334,7 @@ function render(){
   lead.querySelector("h1").textContent=s.title;
   lead.querySelector("p").textContent=s.summary||"The latest report from Legacy Media Group.";
   lead.querySelector(".lead-button").href="article.html?"+(s.slug?"slug="+encodeURIComponent(s.slug):"id="+encodeURIComponent(s.id));
-  top.innerHTML=topItems.map(x=>{const im=typeof x.image==="string"&&/^https:\/\//i.test(x.image)?'<img src="'+escapeHtml(x.image)+'" alt="" loading="lazy">':'<div class="story-placeholder">✦</div>';return '<a class="top-story" href="article.html?'+(x.slug?'slug='+encodeURIComponent(x.slug):'id='+encodeURIComponent(x.id))+'">'+im+'<span><span class="story-cat">'+(x.featured?'<strong>★ FEATURED</strong> · ':'')+escapeHtml(x.category)+'</span><h3>'+escapeHtml(x.title)+'</h3><span class="story-time">◷ '+escapeHtml(x.date||"Latest")+'</span></span></a>';}).join("")||'<div class="top-story-empty">More top stories will appear as reports are published.</div>';
+  top.innerHTML=topItems.map(x=>{const im=typeof x.image==="string"&&/^https:\/\//i.test(x.image)?'<img src="'+escapeHtml(x.image)+'" alt="" loading="lazy" decoding="async">':'<div class="story-placeholder">✦</div>';return '<a class="top-story" href="article.html?'+(x.slug?'slug='+encodeURIComponent(x.slug):'id='+encodeURIComponent(x.id))+'">'+im+'<span><span class="story-cat">'+(x.featured?'<strong>★ FEATURED</strong> · ':'')+escapeHtml(x.category)+'</span><h3>'+escapeHtml(x.title)+'</h3><span class="story-time">◷ '+escapeHtml(x.date||"Latest")+'</span></span></a>';}).join("")||'<div class="top-story-empty">More top stories will appear as reports are published.</div>';
  }else{
   lead.querySelector(".lead-image").style.backgroundImage="linear-gradient(135deg,#092b65,#07172e)";
   lead.querySelector(".lead-featured-label").hidden=true;
@@ -346,7 +346,7 @@ function render(){
  }
  const latest=items.filter(x=>x!==items[0]);
  grid.innerHTML=latest.length?latest.map((s,i)=>{
-  const img=typeof s.image==="string"&&/^https:\/\//i.test(s.image)?'<img src="'+escapeHtml(s.image)+'" alt="'+escapeHtml(s.title||"News photograph")+'" loading="lazy">':"✦";
+  const img=typeof s.image==="string"&&/^https:\/\//i.test(s.image)?'<img src="'+escapeHtml(s.image)+'" alt="'+escapeHtml(s.title||"News photograph")+'" loading="lazy" decoding="async">':"✦";
   const sponsored=s.contentType==="sponsored"?'<span class="meta" style="display:inline-block;background:#fff2cc;color:#704d00;padding:4px 7px;border-radius:4px;font-weight:800">SPONSORED</span>':"";
   const key=String(s.slug||s.id),isSaved=saved.includes(key);
   const storyUrl='article.html?'+(s.slug?'slug='+encodeURIComponent(s.slug):'id='+encodeURIComponent(s.id));const storyCard='<article class="card social-post"><div class="social-author"><span class="social-avatar">L</span><span>LEGACY MEDIA GROUP<small>Verified newsroom update</small></span></div><a class="story-image-link" href="'+storyUrl+'" aria-label="Read '+escapeHtml(s.title)+'"><div class="placeholder">'+img+'</div></a><div class="body">'+sponsored+'<div class="meta">'+escapeHtml(s.category)+' · '+escapeHtml(s.date)+'</div><h3><a href="'+storyUrl+'">'+escapeHtml(s.title)+'</a></h3><p>'+escapeHtml(s.summary)+'</p><p><a href="'+storyUrl+'" style="color:var(--blue);font-weight:800">READ FULL STORY →</a></p><div class="social-actions"><button type="button" class="save-story" data-save-story="'+escapeHtml(key)+'" aria-pressed="'+String(isSaved)+'">'+(isSaved?"♥ SAVED":"♡ SAVE STORY")+'</button><button type="button" class="share-story" data-share-story="'+escapeHtml(key)+'">↗ SHARE STORY</button></div></div></article>';return storyCard+(i%4===3?homepageAdMarkup(Math.floor(i/4)):"");
@@ -399,7 +399,7 @@ async function loadReaderPreferences(){
 loadReaderPreferences();
 async function loadFeed(){
  try{
-  const {data,error}=await supabase.from("articles").select("id,slug,title,excerpt,body,status,is_featured,published_at,cover_image_url,byline,image_credit,sources,content_type,categories(name)").eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(60);
+  const {data,error}=await supabase.from("articles").select("id,slug,title,excerpt,status,is_featured,published_at,cover_image_url,content_type,categories(name)").eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(60);
   if(error)throw error;
   const live=(data||[]).map(a=>({id:a.id,slug:a.slug,title:a.title,category:a.categories?.name||"News",date:a.published_at?new Date(a.published_at).toISOString().slice(0,10):"",summary:a.excerpt||"",body:(a.body||"").split(/\n\s*\n/).filter(Boolean),contentType:a.content_type||"editorial",featured:a.is_featured===true,author:a.byline||"Legacy Media Group",image:a.cover_image_url||"",imageCredit:a.image_credit||"",sources:Array.isArray(a.sources)?a.sources:[],published:true,publishedAt:a.published_at||""}));
   const response=await fetch("stories.json");const staticStories=response.ok?await response.json():[];
