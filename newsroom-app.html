@@ -684,7 +684,7 @@ $("refreshApplications").addEventListener("click",loadApplications);
 $("refreshAnalytics").addEventListener("click",()=>{loadAnalytics();loadAudienceAnalytics();});
 $("refreshVisitorActivity").addEventListener("click",loadAudienceAnalytics);
 $("generateCampaignLink").addEventListener("click",()=>{
- const slug=value=>String(value||"").trim().toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,80);
+ const slug=value=>String(value||"").trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,80);
  const source=$("campaignSource").value,medium=$("campaignMedium").value,campaign=slug($("campaignName").value),content=slug($("campaignContent").value);
  if(!campaign||!content){$("campaignLinkMessage").textContent="Enter a campaign name and a post identifier before generating the link.";$("campaignLinkMessage").style.color="var(--red)";return;}
  const url=new URL("https://legacyteammedia.github.io/legacy-team-media/");
