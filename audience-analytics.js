@@ -18,9 +18,31 @@ function getSessionId() {
   }
 }
 
+function cleanParam(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) || null : null;
+}
+
+async function getVisitorContext() {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const user = data?.session?.user || null;
+    const role = user?.app_metadata?.role || "";
+    const isInternal = ["admin", "editor", "reporter", "publisher"].includes(role);
+    const metadata = user?.user_metadata || {};
+    const visitorName = cleanParam(metadata.display_name || metadata.full_name || "", 80);
+    return {
+      user_id: user?.id || null,
+      visitor_name: user ? visitorName : null,
+      is_internal: isInternal
+    };
+  } catch {
+    return { user_id: null, visitor_name: null, is_internal: false };
+  }
+}
+
 async function recordPageView() {
   try {
-    const path = (location.pathname.replace(/\/+$/, "") || "/").slice(0, 180);
+    const path = (location.pathname.replace(/\\/+$/, "") || "/").slice(0, 180);
     const debounceKey = "legacy_media_viewed_" + path;
     const now = Date.now();
     const previous = Number(sessionStorage.getItem(debounceKey) || 0);
@@ -35,10 +57,24 @@ async function recordPageView() {
       } catch {}
     }
 
+    const params = new URLSearchParams(location.search);
+    const visitor = await getVisitorContext();
+    const source = cleanParam(params.get("utm_source"), 100) || referrerHost || "Direct / unknown";
+    const medium = cleanParam(params.get("utm_medium"), 100);
+    const campaign = cleanParam(params.get("utm_campaign"), 160);
+    const campaignContent = cleanParam(params.get("utm_content"), 160);
+
     const { error } = await supabase.from("audience_page_views").insert({
       visitor_session_id: getSessionId(),
       page_path: path,
-      referrer_host: referrerHost
+      referrer_host: referrerHost,
+      user_id: visitor.user_id,
+      visitor_name: visitor.visitor_name,
+      is_internal: visitor.is_internal,
+      source,
+      medium,
+      campaign,
+      campaign_content: campaignContent
     });
     if (error) {
       try { sessionStorage.removeItem(debounceKey); } catch {}
@@ -50,14 +86,16 @@ async function recordPageView() {
 
 recordPageView();
 
-function recordEngagement(eventType) {
+async function recordEngagement(eventType) {
   try {
-    const path = (location.pathname.replace(/\/+$/, "") || "/").slice(0, 180);
-    supabase.from("audience_engagement_events").insert({
+    const visitor = await getVisitorContext();
+    const path = (location.pathname.replace(/\\/+$/, "") || "/").slice(0, 180);
+    await supabase.from("audience_engagement_events").insert({
       visitor_session_id: getSessionId(),
       page_path: path,
-      event_type: eventType
-    }).then(() => {}).catch(() => {});
+      event_type: eventType,
+      is_internal: visitor.is_internal
+    });
   } catch {}
 }
 
