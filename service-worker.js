@@ -1,16 +1,10 @@
-const CACHE_NAME = "legacy-media-pwa-v4"; // refreshed circular Legacy Media app identity
+const CACHE_NAME = "legacy-media-pwa-v5"; // refreshed circular Legacy Media app identity
 const BASE_PATH = new URL("./", self.registration.scope).pathname;
 const APP_SHELL = [
   BASE_PATH,
   BASE_PATH + "index.html",
-  BASE_PATH + "videos.html",
-  BASE_PATH + "article.html",
-  BASE_PATH + "about.html",
-  BASE_PATH + "editorial-policy.html",
-  BASE_PATH + "corrections.html",
-  BASE_PATH + "privacy.html",
-  BASE_PATH + "terms.html",
   BASE_PATH + "offline.html",
+  BASE_PATH + "stories.json",
   BASE_PATH + "assets/legacy-media-app-icon.svg",
   BASE_PATH + "assets/legacy-media-group-logo.svg"
 ];
@@ -57,6 +51,28 @@ self.addEventListener("fetch", event => {
         const shell = await caches.match(BASE_PATH + "index.html");
         if (shell && (PUBLIC_NAVIGATION.has(page) || page === "")) return shell;
         return (await caches.match(BASE_PATH + "offline.html")) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Cache the small same-origin feed and scripts after their first download.
+  // The cache version is bumped whenever this optimization changes.
+  const isLocalStatic = url.pathname.endsWith("/stories.json") ||
+    url.pathname.endsWith(".js") || url.pathname.endsWith(".css");
+  if (isLocalStatic) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(request, response.clone()).catch(() => {});
+        }
+        return response;
+      } catch (_) {
+        return cached || Response.error();
       }
     })());
     return;
