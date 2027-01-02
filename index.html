@@ -353,6 +353,14 @@ function render(){
  }).join(""):'<div class="empty">'+(q||active!=="All"?'No matching stories. Try another keyword or select All stories.':(!feedLoaded?'Loading the latest news…':'No news has been published yet. Please check back soon.'))+'</div>';
 }
 
+grid.addEventListener("touchstart",event=>{
+ const frame=event.target.closest("[data-gallery]");if(frame)frame.dataset.touchStart=String(event.changedTouches[0].clientX);
+},{passive:true});
+grid.addEventListener("touchend",event=>{
+ const frame=event.target.closest("[data-gallery]");if(!frame)return;
+ const start=Number(frame.dataset.touchStart||0),delta=event.changedTouches[0].clientX-start;if(Math.abs(delta)<45)return;
+ try{const images=JSON.parse(frame.dataset.gallery||"[]");const current=Math.max(0,images.indexOf(frame.querySelector("img")?.src));const next=(current+(delta<0?1:-1)+images.length)%images.length;if(images[next]){frame.querySelector("img").src=images[next];frame.querySelector(".gallery-count").textContent=(next+1)+"/"+images.length;frame.parentElement.querySelectorAll(".gallery-dot").forEach((dot,i)=>dot.setAttribute("aria-current",String(i===next)));}}catch(_){}
+},{passive:true});
 grid.addEventListener("click",async event=>{
  const galleryButton=event.target.closest("[data-gallery-index]");
  if(galleryButton){
