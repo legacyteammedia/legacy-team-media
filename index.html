@@ -106,8 +106,8 @@ body{background:#fff;color:#101b35;font-family:Arial,Helvetica,sans-serif;letter
 .latest-grid .placeholder{height:auto;aspect-ratio:16/9;border-radius:0;overflow:hidden}.latest-grid .placeholder img{width:100%;height:100%;object-fit:cover;display:block}.latest-grid .gallery-dots{display:flex;justify-content:center;gap:7px;padding:9px;background:#fff}.latest-grid .gallery-dot{width:26px;height:5px;border:0;border-radius:8px;background:#cbd5e1;padding:0;cursor:pointer}.latest-grid .gallery-dot[aria-current=true]{background:#0758c7}.latest-grid .gallery-count{position:absolute;right:12px;top:12px;background:#101828cc;color:#fff;padding:4px 9px;border-radius:7px;font-size:12px}.latest-grid .gallery-frame{position:relative;display:block;background:#07172e}.latest-grid .body{padding:14px 16px}.latest-grid .body p{display:block}.latest-grid .social-actions{display:flex}.latest-grid .social-post{overflow:hidden}
 .latest-grid .body{padding:11px}
 .latest-grid .body h3{font-size:17px;line-height:1.2;margin:6px 0}
-.latest-grid .body p{display:none}
-.latest-grid .social-actions{display:none}
+.latest-grid .body p{display:block}
+.latest-grid .social-actions{display:flex}
 .latest-grid .meta{display:inline-block;background:#f2c000;color:#101b30;padding:4px 7px}
 .filters{margin-top:24px}
 footer{background:linear-gradient(115deg,#061b50,#092b70);border-top:5px solid #eeb900;color:#fff}
@@ -190,6 +190,28 @@ main[id],section[id],article[id]{scroll-margin-top:96px}
 
 /* Homepage reader-first refinement */
 .reader-promise{padding:18px 0 8px;background:#f4f7fc;border-top:1px solid #e3eaf4;border-bottom:1px solid #e3eaf4}.reader-promise-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.reader-promise-grid>div{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:#fff;border:1px solid #e1e8f2;border-radius:12px}.promise-icon{flex:0 0 36px;height:36px;display:grid;place-items:center;background:#eaf1ff;color:#0846aa;border-radius:10px;font-weight:900;font-size:13px}.reader-promise strong{display:block;color:#09245b;font-size:14px}.reader-promise p{margin:3px 0 0;color:#64748b;font-size:12px;line-height:1.5}.home-categories{padding-top:24px;padding-bottom:22px}.home-categories .filters{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:3px 1px 9px;margin:0 0 10px;gap:8px}.home-categories .chip{white-space:nowrap;flex:0 0 auto}.search-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.search-tools .search{max-width:100%;flex:1 1 300px}.current-news-section{padding-top:17px}.lead-story{isolation:isolate}.lead-image{transition:transform .55s ease}.lead-story:hover .lead-image{transform:scale(1.025)}.lead-overlay{background:linear-gradient(0deg,#06142df2 0%,#06142d75 48%,transparent 100%)}.lead-button{transition:background .2s,transform .2s}.lead-button:hover{background:#ffd84a;transform:translateY(-2px)}.top-story{transition:background .18s}.top-story:hover{background:#f5f8fd}.latest-section{background:#f8faff;border-top:1px solid #e8edf5}.latest-grid .card:focus-within{outline:3px solid #9bbcff;outline-offset:2px}@media(max-width:700px){.reader-promise{padding:10px 0}.reader-promise-grid{grid-template-columns:1fr;gap:8px}.reader-promise-grid>div{padding:10px 12px}.home-categories{padding-top:16px;padding-bottom:14px}.current-news-section{padding-top:10px}}
+
+/* Legacy vertical newsroom feed */
+.current-news-section[hidden]{display:none!important}
+.latest-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;max-width:900px;margin:0 auto;gap:18px}
+.latest-grid .social-post{display:block;width:100%;border:1px solid #dce2ec;border-radius:8px;overflow:hidden;box-shadow:0 2px 7px #061b5012;background:#fff}
+.latest-grid .story-gallery{width:100%;background:#07172e}
+.latest-grid .gallery-frame{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#07172e}
+.latest-grid .gallery-frame img{width:100%;height:100%;display:block;object-fit:contain}
+.latest-grid .gallery-count{position:absolute;right:12px;top:12px;background:#101828cc;color:#fff;padding:4px 9px;border-radius:7px;font-size:12px}
+.latest-grid .gallery-dots{display:flex;justify-content:center;gap:8px;padding:10px;background:#fff}
+.latest-grid .gallery-dot{width:30px;height:5px;border:0;border-radius:8px;background:#cbd5e1;padding:0;cursor:pointer}
+.latest-grid .gallery-dot[aria-current=true]{background:#0758c7}
+.latest-grid .gallery-empty{display:grid;place-items:center;color:#fff;font-weight:800}
+.latest-grid .body{padding:14px 16px}
+.latest-grid .body p{display:block!important;margin:8px 0;color:#4b5563;line-height:1.55}
+.latest-grid .body h3{font-size:19px;line-height:1.3;margin:7px 0}
+.latest-grid .social-author{display:none}
+.latest-grid .feed-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:13px}
+.latest-grid .feed-actions a{font-weight:800;color:#0758c7;text-decoration:none}
+.latest-grid .feed-actions button{border:0;background:transparent;color:#475569;font-weight:700;padding:4px;cursor:pointer}
+.latest-grid .sponsored-label{display:inline-block;background:#fff2cc;color:#704d00;padding:4px 7px;border-radius:4px;font-size:11px;font-weight:800;margin-bottom:6px}
+@media(max-width:600px){.latest-grid{gap:14px}.latest-grid .body{padding:12px}.latest-grid .body h3{font-size:17px}}
 </style>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Legacy Media Group">
@@ -344,13 +366,20 @@ function render(){
   lead.querySelector(".lead-button").href="#categories";
   top.innerHTML='<div class="top-story-empty">Our newsroom is preparing its first reports. Published headlines will appear here.</div>';
  }
- const latest=items.filter(x=>x!==items[0]);
+ const latest=items;
  grid.innerHTML=latest.length?latest.map((s,i)=>{
-  const img=typeof s.image==="string"&&/^https:\/\//i.test(s.image)?'<img src="'+escapeHtml(s.image)+'" alt="'+escapeHtml(s.title||"News photograph")+'" loading="lazy" decoding="async">':"✦";
-  const sponsored=s.contentType==="sponsored"?'<span class="meta" style="display:inline-block;background:#fff2cc;color:#704d00;padding:4px 7px;border-radius:4px;font-weight:800">SPONSORED</span>':"";
+  const gallery=(Array.isArray(s.galleryImages)?s.galleryImages:[]).filter(x=>typeof x==="string"&&/^https:\/\//i.test(x));
+  const images=[...new Set([s.image,...gallery].filter(x=>typeof x==="string"&&/^https:\/\//i.test(x)))];
+  const storyUrl="article.html?"+(s.slug?"slug="+encodeURIComponent(s.slug):"id="+encodeURIComponent(s.id));
+  const galleryMarkup=images.length?'<div class="gallery-frame" data-gallery="'+escapeHtml(JSON.stringify(images))+'"><img src="'+escapeHtml(images[0])+'" alt="'+escapeHtml(s.title||"News photograph")+'" loading="lazy" decoding="async"><span class="gallery-count">1/'+images.length+'</span></div>':'<div class="gallery-frame gallery-empty">LEGACY NEWS</div>';
+  const dots=images.length>1?'<div class="gallery-dots" aria-label="Choose story photograph">'+images.map((_,j)=>'<button type="button" class="gallery-dot" data-gallery-index="'+j+'" aria-label="Show photograph '+(j+1)+'" aria-current="'+String(j===0)+'"></button>').join("")+'</div>':"";
+  const sponsored=s.contentType==="sponsored"?'<span class="sponsored-label">SPONSORED</span>':"";
   const key=String(s.slug||s.id),isSaved=saved.includes(key);
-  const storyUrl='article.html?'+(s.slug?'slug='+encodeURIComponent(s.slug):'id='+encodeURIComponent(s.id));const storyCard='<article class="card social-post"><div class="social-author"><span class="social-avatar">L</span><span>LEGACY MEDIA GROUP<small>Verified newsroom update</small></span></div><a class="story-image-link" href="'+storyUrl+'" aria-label="Read '+escapeHtml(s.title)+'"><div class="placeholder">'+img+'</div></a><div class="body">'+sponsored+'<div class="meta">'+escapeHtml(s.category)+' · '+escapeHtml(s.date)+'</div><h3><a href="'+storyUrl+'">'+escapeHtml(s.title)+'</a></h3><p>'+escapeHtml(s.summary)+'</p><p><a href="'+storyUrl+'" style="color:var(--blue);font-weight:800">READ FULL STORY →</a></p><div class="social-actions"><button type="button" class="save-story" data-save-story="'+escapeHtml(key)+'" aria-pressed="'+String(isSaved)+'">'+(isSaved?"♥ SAVED":"♡ SAVE STORY")+'</button><button type="button" class="share-story" data-share-story="'+escapeHtml(key)+'">↗ SHARE STORY</button></div></div></article>';return storyCard+(i%4===3?homepageAdMarkup(Math.floor(i/4)):"");
+  const storyCard='<article class="card social-post"><div class="story-gallery">'+galleryMarkup+dots+'</div><div class="body">'+sponsored+'<div class="meta">'+escapeHtml(s.category)+' · '+escapeHtml(s.date||"Latest")+'</div><h3><a href="'+storyUrl+'">'+escapeHtml(s.title)+'</a></h3><p>'+escapeHtml(s.summary||"Read the full report from Legacy Media Group.")+'</p><div class="feed-actions"><a href="'+storyUrl+'">READ FULL STORY →</a><button type="button" class="save-story" data-save-story="'+escapeHtml(key)+'" aria-pressed="'+String(isSaved)+'">'+(isSaved?"♥ SAVED":"♡ SAVE")+'</button><button type="button" class="share-story" data-share-story="'+escapeHtml(key)+'">↗ SHARE</button></div></div></article>';
+  return storyCard+(i%5===4?homepageAdMarkup(Math.floor(i/5)):"");
  }).join(""):'<div class="empty">'+(q||active!=="All"?'No matching stories. Try another keyword or select All stories.':(!feedLoaded?'Loading the latest news…':'No news has been published yet. Please check back soon.'))+'</div>';
+ document.querySelector(".current-news-section")?.setAttribute("hidden","");
+
 }
 
 grid.addEventListener("touchstart",event=>{
