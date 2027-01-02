@@ -100,10 +100,10 @@ body{background:#fff;color:#101b35;font-family:Arial,Helvetica,sans-serif;letter
 .section-ribbon{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:2px solid #d9e0ec;margin-bottom:14px}
 .section-ribbon h2{margin:0;background:linear-gradient(100deg,#092e7b,#145de0);color:white;padding:9px 27px 9px 17px;font-size:22px;line-height:1.1;border-left:8px solid #efb900;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
 .section-ribbon a{font-size:13px;font-weight:900;color:#0b2a68}
-.latest-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.latest-grid{grid-template-columns:minmax(0,1fr);gap:18px;max-width:900px;margin-left:auto;margin-right:auto}
 .latest-grid .social-post{border-radius:2px;border:1px solid #dce2ec;box-shadow:0 2px 6px #061b5012}
 .latest-grid .social-author{display:none}
-.latest-grid .placeholder{height:142px;border-radius:0}
+.latest-grid .placeholder{height:auto;aspect-ratio:16/9;border-radius:0;overflow:hidden}.latest-grid .placeholder img{width:100%;height:100%;object-fit:cover;display:block}.latest-grid .gallery-dots{display:flex;justify-content:center;gap:7px;padding:9px;background:#fff}.latest-grid .gallery-dot{width:26px;height:5px;border:0;border-radius:8px;background:#cbd5e1;padding:0;cursor:pointer}.latest-grid .gallery-dot[aria-current=true]{background:#0758c7}.latest-grid .gallery-count{position:absolute;right:12px;top:12px;background:#101828cc;color:#fff;padding:4px 9px;border-radius:7px;font-size:12px}.latest-grid .gallery-frame{position:relative;display:block;background:#07172e}.latest-grid .body{padding:14px 16px}.latest-grid .body p{display:block}.latest-grid .social-actions{display:flex}.latest-grid .social-post{overflow:hidden}
 .latest-grid .body{padding:11px}
 .latest-grid .body h3{font-size:17px;line-height:1.2;margin:6px 0}
 .latest-grid .body p{display:none}
@@ -354,6 +354,12 @@ function render(){
 }
 
 grid.addEventListener("click",async event=>{
+ const galleryButton=event.target.closest("[data-gallery-index]");
+ if(galleryButton){
+  const frame=galleryButton.closest("[data-gallery]");
+  try{const images=JSON.parse(frame.dataset.gallery||"[]");const index=Number(galleryButton.dataset.galleryIndex);if(images[index]){frame.querySelector("img").src=images[index];frame.querySelector(".gallery-count").textContent=(index+1)+"/"+images.length;frame.parentElement.querySelectorAll(".gallery-dot").forEach((dot,i)=>dot.setAttribute("aria-current",String(i===index)));}}catch(_){}
+  return;
+ }
  const saveButton=event.target.closest("[data-save-story]");
  if(saveButton){toggleSaved(saveButton.dataset.saveStory);return;}
  const shareButton=event.target.closest("[data-share-story]");
@@ -399,9 +405,9 @@ async function loadReaderPreferences(){
 loadReaderPreferences();
 async function loadFeed(){
  try{
-  const {data,error}=await supabase.from("articles").select("id,slug,title,excerpt,status,is_featured,published_at,cover_image_url,content_type,categories(name)").eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(60);
+  const {data,error}=await supabase.from("articles").select("id,slug,title,excerpt,status,is_featured,published_at,cover_image_url,gallery_images,content_type,categories(name)").eq("status","published").lte("published_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(60);
   if(error)throw error;
-  const live=(data||[]).map(a=>({id:a.id,slug:a.slug,title:a.title,category:a.categories?.name||"News",date:a.published_at?new Date(a.published_at).toISOString().slice(0,10):"",summary:a.excerpt||"",body:(a.body||"").split(/\n\s*\n/).filter(Boolean),contentType:a.content_type||"editorial",featured:a.is_featured===true,author:a.byline||"Legacy Media Group",image:a.cover_image_url||"",imageCredit:a.image_credit||"",sources:Array.isArray(a.sources)?a.sources:[],published:true,publishedAt:a.published_at||""}));
+  const live=(data||[]).map(a=>({id:a.id,slug:a.slug,title:a.title,category:a.categories?.name||"News",date:a.published_at?new Date(a.published_at).toISOString().slice(0,10):"",summary:a.excerpt||"",body:(a.body||"").split(/\n\s*\n/).filter(Boolean),contentType:a.content_type||"editorial",featured:a.is_featured===true,author:a.byline||"Legacy Media Group",image:a.cover_image_url||"",galleryImages:Array.isArray(a.gallery_images)?a.gallery_images:[],imageCredit:a.image_credit||"",sources:Array.isArray(a.sources)?a.sources:[],published:true,publishedAt:a.published_at||""}));
   const response=await fetch("stories.json");const staticStories=response.ok?await response.json():[];
   const combined=[...live,...(Array.isArray(staticStories)?staticStories.filter(x=>x.published===true).map(x=>({...x,featured:x.featured===true})):[])];const seenIds=new Set(),seenTitles=new Set();stories=combined.filter(item=>{const id=String(item.slug||item.id||"").trim().toLowerCase();const title=String(item.title||"").trim().toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if((!id&&!title)||(id&&seenIds.has(id))||(title&&seenTitles.has(title)))return false;if(id)seenIds.add(id);if(title)seenTitles.add(title);return true;}).sort((a,b)=>new Date(b.publishedAt||b.date||0).getTime()-new Date(a.publishedAt||a.date||0).getTime());
  }catch(err){
